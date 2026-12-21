@@ -228,8 +228,8 @@ function simnav(i){const u=U[i];
 /* ---------- 이동 ---------- */
 function show(n,opt){n=Math.max(0,Math.min(pages.length-1,n));const p=pages[n],prev=pages[cur];
  if(prev.t==='sim'&&(p.t!=='sim'||p.u!==prev.u)){const s=sim(prev.u);s&&s.pause()}
- cur=n;const pg=$('page'),ss=$('simstage');$('simacts').hidden=p.t!=='sim';
- if(p.t==='sim'){pg.hidden=true;ss.hidden=false;simnav(p.u);mount(p.u,opt&&opt.play)}
+ const moved=n!==cur;cur=n;const pg=$('page'),ss=$('simstage');$('simacts').hidden=p.t!=='sim';
+ if(p.t==='sim'){pg.hidden=true;ss.hidden=false;simnav(p.u);mount(p.u,moved||(opt&&opt.play))}  // 시연 쪽에 들어오면 처음부터 자동 재생
  else{ss.hidden=true;pg.hidden=false;pg.innerHTML=p.t==='cover'?cover():p.t==='flow'?flow():p.t==='work'?work(p.u):end();
   if(!(opt&&opt.keep)){pg.firstElementChild.classList.add('appear');$('stage').scrollTop=0}}
  $('counter').textContent=(n+1)+' / '+pages.length;$('footname').textContent=p.name;
