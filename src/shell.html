@@ -27,17 +27,17 @@
 :root{--blue:#1f4bff;--deep:#0d1a46;--text:#152241;--light:#65738a;--line:#dce3ef;--fs:clamp(16px,min(1.27vw,2.19vh),26px);--edge:clamp(20px,4vw,96px)}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font:var(--fs)/1.45 Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text);letter-spacing:-.025em;word-break:keep-all;background:#fff}
 button,select{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s}button:focus-visible{outline:3px solid #159ef0;outline-offset:2px}button:disabled{opacity:.32;cursor:default}button:not(:disabled):hover{color:var(--blue)}button:active{transform:translateY(1px)}[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
-#presenter{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:320px;background:#fff}
-#mast,#foot,.row,.bar,.actions,.switch,.simnav{display:flex;align-items:center}
-#mast{gap:2vw;padding:0 2.45vw;min-height:clamp(55px,8.4vh,96px);border-bottom:1px solid var(--line);z-index:3}
-#brand{display:flex;align-items:baseline;gap:.6em;white-space:nowrap}#brand b{font-size:1.5em;font-weight:800;letter-spacing:.04em;color:var(--deep)}#brand span{font-size:max(12px,.7em);font-weight:650;letter-spacing:.09em;color:#7a879c}
-#menu{display:flex;align-self:stretch;align-items:stretch;justify-content:center;gap:clamp(14px,2.3vw,56px);margin:auto;font-weight:650;font-size:max(15px,.91em)}
+#presenter{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:320px;background:#fff}
+#mast,#foot,.row,.bar,.actions,.switch,#simacts{display:flex;align-items:center}
+#mast{gap:1.6vw;padding:0 2vw;min-height:clamp(38px,4.6vh,52px);border-bottom:1px solid var(--line);z-index:3}
+#brand{display:flex;align-items:baseline;gap:.6em;white-space:nowrap}#brand b{font-size:1.12em;font-weight:800;letter-spacing:.04em;color:var(--deep)}#brand span{font-size:max(10.5px,.56em);font-weight:650;letter-spacing:.09em;color:#7a879c}
+#menu{display:flex;align-self:stretch;align-items:stretch;justify-content:center;gap:clamp(12px,1.7vw,40px);margin:auto;font-weight:650;font-size:max(13px,.74em)}
 #menu button{white-space:nowrap;position:relative}#menu button[aria-current=true]{color:var(--blue)}#menu button[aria-current=true]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--blue)}
-#full{font-size:max(14px,.85em);font-weight:600;display:flex;align-items:center;gap:8px;padding:.3em .1em;white-space:nowrap}#full svg{width:1.1em;height:1.1em}
+#full{font-size:max(12.5px,.7em);font-weight:600;display:flex;align-items:center;gap:8px;padding:.3em .1em;white-space:nowrap}#full svg{width:1.1em;height:1.1em}
 #stage{overflow:auto;position:relative}#stage:focus{outline:0}#page{height:100%}.slide{width:100%;height:100%;margin:auto}.appear{animation:appear .22s ease-out}@keyframes appear{from{opacity:.5}to{opacity:1}}
-#foot{gap:18px;min-height:clamp(49px,7.5vh,84px);position:relative;border-top:1px solid var(--line);padding:6px 2.45vw;background:#fff;justify-content:space-between;font-size:max(14px,.87em);z-index:2}
-#foot:before{content:"";position:absolute;top:-2px;left:0;height:3px;background:var(--blue);width:var(--prog,0);transition:width .25s}#foot .row{gap:1.6vw}#counter{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}#footname{color:#445572}#hint{color:#68748a;font-size:max(13px,.92em)}
-#foot button{font-weight:650;padding:.46em 1.32em;min-width:72px}#foot .row:last-child{gap:8px}
+#foot{gap:18px;min-height:clamp(34px,3.9vh,44px);position:relative;border-top:1px solid var(--line);padding:3px 2vw;background:#fff;justify-content:space-between;font-size:max(12.5px,.68em);z-index:2}
+#foot:before{content:"";position:absolute;top:-2px;left:0;height:3px;background:var(--blue);width:var(--prog,0);transition:width .25s}#foot .row{gap:1.6vw}#counter{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}#footname{color:#445572}#hint{color:#68748a;font-size:max(12px,.94em)}
+#foot button{font-weight:650;padding:.26em 1.1em;min-width:60px}#foot .row:last-child{gap:8px}
 .linebutton{border:1px solid #cdd7e8;color:#20345f;border-radius:7px;padding:.64em 1.15em;background:#fff;font-weight:600;white-space:nowrap}.linebutton:hover{background:#f2f5ff;border-color:#8da2f0}
 .primary{display:inline-flex;justify-content:center;align-items:center;gap:.56em;color:#fff!important;border-radius:7px;background:var(--blue);font-weight:650;padding:.72em 1.26em;white-space:nowrap}.primary:hover{background:#0c2798}
 .playglyph{display:inline-block;height:0;width:0;border-left:.58em solid currentColor;border-bottom:.38em solid transparent;border-top:.38em solid transparent}
@@ -68,7 +68,7 @@ button,select{font:inherit;color:inherit;letter-spacing:inherit}button{backgroun
 .item h3{font-size:1.25em;line-height:1.25;font-weight:720;margin-bottom:.25em}
 .item p{font-size:max(16px,.97em);color:#435574;line-height:1.52}.item b{color:#122a63;font-weight:700}
 .evid{min-height:0;display:flex;flex-direction:column;gap:1.1vh;padding:1.2vh 0 0}
-.switch{gap:1.55vw;flex-wrap:wrap}.switch button,.simnav button{font-size:max(14px,.89em);font-weight:650;color:#68778f;padding:3px 0 6px;border-bottom:3px solid transparent}
+.switch{gap:1.55vw;flex-wrap:wrap}.switch button{font-size:max(14px,.89em);font-weight:650;color:#68778f;padding:3px 0 6px;border-bottom:3px solid transparent}
 .switch button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
 .evid .canvas{flex:1;position:relative;display:flex;overflow:hidden;border:1px solid #dbe3ef;border-radius:9px;background:#fff;align-items:center;justify-content:center;min-height:100px}
 .canvas img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px}
@@ -95,11 +95,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#050
 #evbody .note{margin-top:1.4em;padding:.9em 1.1em;border-radius:8px;background:#f4f7ff;color:#33456b}
 /* 시뮬레이터 */
 #simstage{height:100%;display:flex;flex-direction:column;align-items:stretch}
-.simnav{width:100%;gap:1.8vw;justify-content:center;padding:.38em 2vw;min-height:42px;background:#fff;border-bottom:1px solid var(--line);font-size:max(15px,.93em)}
-.simnav strong{color:var(--deep);font-size:.98em}.simnav .push{margin-left:auto}.simnav button{line-height:1.25;padding:.38em .24em;color:#3e5478;border:0}
-.simnav .detailbtn{background:#eaf0ff;color:#173da3;border-radius:5px;padding:.46em .95em}.simnav .detailbtn:hover{background:#dbe5ff}
+#simacts{gap:clamp(10px,1.3vw,30px);margin:.55em 0;padding-left:1.6vw;border-left:1px solid var(--line);font-size:max(12.5px,.7em);font-weight:650;white-space:nowrap}
+#simacts button{color:#3e5478;line-height:1.25}#simacts .detailbtn{background:#eaf0ff;color:#173da3;border-radius:5px;padding:.3em .8em}#simacts .detailbtn:hover{background:#dbe5ff}#simacts [aria-pressed=true]{color:var(--blue)}
 #boardview{position:relative;flex:1;background:#e9eef7;overflow:hidden}#boardview iframe{position:absolute;border:0;width:1920px;height:1080px;transform-origin:top left;display:block;background:#fff}
-#boardview:fullscreen{width:100vw;height:100vh;background:#081529}
 /* 정리 */
 .end{justify-content:center;gap:2.6vh}
 .endtable{display:grid;align-items:stretch;grid-template-columns:17% 20% 25% 20% 18%;font-size:max(15px,.95em)}
@@ -112,12 +110,13 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#050
 .road div.now strong{color:var(--blue)}
 .end .actions{border:0;justify-content:space-between;padding-top:0}.end .actions p{font-size:max(14px,.9em);color:#5a6a85;max-width:78%}
 @media(min-aspect-ratio:2/1){.cover{grid-template-columns:40% 60%}.work,.flow{padding-top:2vh;gap:1.8vh}.item{padding:1vh 0}.intro{padding:2vh 4vw}.intro h1{font-size:7vh}.intro p{font-size:2.7vh}.title h2{font-size:4.4vh}.work,.end,.flow{max-width:190vh}.endtable>*{padding:1.3vh 1vw}}
-@media(max-height:730px),(max-width:1080px){.work,.flow{padding:15px 3vw 12px;gap:1.4vh}.title h2{font-size:clamp(24px,2.65vw,33px)}.item{padding:.86vh 0}.item h3{font-size:1.12em}.item p{font-size:15px;line-height:1.4}.columns{gap:3vw;grid-template-columns:48% minmax(0,1fr)}.actions{padding-top:1.2vh}.actions button{padding:.65em .87em}.title p{font-size:16px;margin-top:.3em}.evid figcaption{min-height:1.5em}.work{height:auto;min-height:100%}.evid{padding-top:1vh}.endtable{font-size:15px}.simnav{min-height:34px;padding:3px 2vw}.end{height:auto;min-height:100%}}
-@media(max-width:880px),(max-aspect-ratio:10/11){#mast{padding:9px 14px 0;flex-wrap:wrap;gap:7px}#brand span{display:none}#menu{order:3;width:100%;gap:20px;justify-content:flex-start;overflow:auto;margin:0}#menu button{font-size:14px;padding:7px 0}#full{margin-left:auto}#hint{display:none}.cover{display:block}.intro{min-height:auto;padding:28px;gap:15px}.intro h1{font-size:clamp(30px,5.8vw,52px)}.intro p{font-size:17px}.intro button{margin-top:7px;padding:10px 18px;font-size:16px}.idxrows{height:auto}.idxrows button{min-height:110px;padding:8px 0}.idxrows svg{height:98px}.idxrows strong{font-size:19px}.idxrows small{font-size:14px}.columns{display:flex;flex-direction:column}.work,.end,.flow{height:auto;gap:15px;padding:24px 16px}.bar{flex-wrap:wrap}.title h2{font-size:26px}.item{padding:15px 0;gap:11px}.item p{font-size:16px}.evid .canvas{min-height:270px}.flow .map{min-height:300px}.switch{gap:17px}.actions{flex-wrap:wrap}.actions p,.flow .actions p{max-width:100%;width:100%;margin-bottom:6px}.actions button{font-size:14px}#footname{display:none}.simnav{flex-wrap:wrap;gap:5px 14px;padding:5px}.simnav strong{display:none}.simnav button{font-size:14px}.endtable{grid-template-columns:1fr}.endtable b{display:none}.endtable button{background:#eaf1ff;margin-top:10px}.endtable>*{padding:8px 12px}.road{grid-template-columns:1fr 1fr}.end{justify-content:flex-start}}
+@media(max-height:730px),(max-width:1080px){.work,.flow{padding:15px 3vw 12px;gap:1.4vh}.title h2{font-size:clamp(24px,2.65vw,33px)}.item{padding:.86vh 0}.item h3{font-size:1.12em}.item p{font-size:15px;line-height:1.4}.columns{gap:3vw;grid-template-columns:48% minmax(0,1fr)}.actions{padding-top:1.2vh}.actions button{padding:.65em .87em}.title p{font-size:16px;margin-top:.3em}.evid figcaption{min-height:1.5em}.work{height:auto;min-height:100%}.evid{padding-top:1vh}.endtable{font-size:15px}.end{height:auto;min-height:100%}}
+@media(max-width:1280px){#brand span{display:none}}
+@media(max-width:880px),(max-aspect-ratio:10/11){#mast{padding:9px 14px 0;flex-wrap:wrap;gap:7px}#brand span{display:none}#menu{order:3;width:100%;gap:20px;justify-content:flex-start;overflow:auto;margin:0}#menu button{font-size:14px;padding:7px 0}#full{margin-left:auto}#hint{display:none}.cover{display:block}.intro{min-height:auto;padding:28px;gap:15px}.intro h1{font-size:clamp(30px,5.8vw,52px)}.intro p{font-size:17px}.intro button{margin-top:7px;padding:10px 18px;font-size:16px}.idxrows{height:auto}.idxrows button{min-height:110px;padding:8px 0}.idxrows svg{height:98px}.idxrows strong{font-size:19px}.idxrows small{font-size:14px}.columns{display:flex;flex-direction:column}.work,.end,.flow{height:auto;gap:15px;padding:24px 16px}.bar{flex-wrap:wrap}.title h2{font-size:26px}.item{padding:15px 0;gap:11px}.item p{font-size:16px}.evid .canvas{min-height:270px}.flow .map{min-height:300px}.switch{gap:17px}.actions{flex-wrap:wrap}.actions p,.flow .actions p{max-width:100%;width:100%;margin-bottom:6px}.actions button{font-size:14px}#footname{display:none}#simacts{order:4;width:100%;margin:0;border:0;padding:0 0 7px;gap:18px;font-size:14px;overflow:auto}.endtable{grid-template-columns:1fr}.endtable b{display:none}.endtable button{background:#eaf1ff;margin-top:10px}.endtable>*{padding:8px 12px}.road{grid-template-columns:1fr 1fr}.end{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="presenter"><header id="mast"><button id="brand" aria-label="발표 목차"><b>TILON</b><span>PHYSICAL AI SECURITY</span></button><nav id="menu" aria-label="장면 선택"></nav><button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H3V9 M15 3H21V9 M3 15V21H9 M21 15V21H15"/></svg><span>전체 화면</span></button></header>
-<main id="stage" tabindex="-1"><div id="page"></div><div id="simstage" hidden><div class="simnav"></div><div id="boardview"></div></div></main>
+<div id="presenter"><header id="mast"><button id="brand" aria-label="발표 목차"><b>TILON</b><span>PHYSICAL AI SECURITY</span></button><nav id="menu" aria-label="장면 선택"></nav><div id="simacts" aria-label="시연 조작" hidden></div><button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H3V9 M15 3H21V9 M3 15V21H9 M21 15V21H15"/></svg><span>전체 화면</span></button></header>
+<main id="stage" tabindex="-1"><div id="page"></div><div id="simstage" hidden><div id="boardview"></div></div></main>
 <footer id="foot"><div class="row"><b id="counter"></b><span id="footname"></span></div><span id="hint"></span><div class="row"><button id="before" class="linebutton">이전</button><button class="primary" id="after">다음</button></div></footer></div>
 <dialog id="enlarged"><div class="dbar"><b></b><button class="linebutton">닫기</button></div><img id="largeimg" alt=""></dialog>
 <dialog id="evidence"><div class="dbar"><b></b><button class="linebutton">발표로 돌아가기</button></div><div id="evbody"></div></dialog>
@@ -204,23 +203,29 @@ function detail(i){const u=U[i],d=u.detail;
 /* ---------- 시뮬레이터 ---------- */
 const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
 const sim=i=>{try{return frames[i]&&frames[i].contentWindow.simulator}catch(e){return null}};
-function fit(){const bv=$('boardview'),w=bv.clientWidth,h=bv.clientHeight;if(!w||!h)return;const s=Math.min(w/1920,h/1080);
- Object.values(frames).forEach(f=>{f.style.transform='scale('+s+')';f.style.left=(w-1920*s)/2+'px';f.style.top=(h-1080*s)/2+'px'})}
+/* 시연 화면 틀: 가로로 넓은 무대는 넓은 배치(현장 화면 왼쪽, 패널 오른쪽), 좁은 무대는 기존 배치, '크게 보기'는 현장 화면만 */
+let focus=false;const RATIO=540/1290,CHROME=280;
+function layout(w,h){const a=w/h;
+ if(focus){const W=Math.max(1290,Math.min(2600,a<2.3?(CHROME*a-56)/(1-RATIO*a):2600));return['focus',Math.round(W+56),Math.round(CHROME+RATIO*W)]}
+ return a>=1.7?['wide',2620,1080]:['',1920,1080]}
+function fit(){const bv=$('boardview'),w=bv.clientWidth,h=bv.clientHeight;if(!w||!h)return;const[m,fw,fh]=layout(w,h),s=Math.min(w/fw,h/fh);
+ Object.values(frames).forEach(f=>{f.style.width=fw+'px';f.style.height=fh+'px';f.style.transform='scale('+s+')';f.style.left=(w-fw*s)/2+'px';f.style.top=(h-fh*s)/2+'px';
+  try{const c=f.contentDocument.documentElement.classList;c.toggle('wide',m==='wide');c.toggle('focus',m==='focus')}catch(e){}})}
 function mount(i,autoplay){const key=U[i].key;let f=frames[i];
  Object.keys(frames).forEach(k=>{frames[k].hidden=+k!==i;if(+k!==i){const s=sim(+k);s&&s.pause()}});
  const go=()=>{if(!autoplay)return;const s=sim(i);if(s){s.reset();s.play()}};
  if(!f){f=document.createElement('iframe');f.title=U[i].name+' 시뮬레이터';f.setAttribute('scrolling','no');
   f.addEventListener('load',()=>{try{f.contentDocument.addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName,form=tg==='SELECT'||tg==='INPUT';
-    if(form&&!/^Page|^Home$|^End$/.test(e.key))return;if(keys(e))e.stopImmediatePropagation()},true)}catch(e){}go()});
+    if(form&&!/^Page|^Home$|^End$/.test(e.key))return;if(keys(e))e.stopImmediatePropagation()},true)}catch(e){}fit();go()});
   f.srcdoc=dec(B.docs[key]).replace('</head>','<style>'+$('fontcss').textContent+'</style></head>');frames[i]=f;$('boardview').appendChild(f)}else go();
  fit()}
 function simnav(i){const u=U[i];
- $('simstage').querySelector('.simnav').innerHTML='<strong>'+u.no+' · '+esc(u.name)+'</strong><button data-go="'+workIdx(i)+'">수행 내용</button><button data-replay="'+i+'">처음부터 재생</button><button class="push detailbtn" data-detail="'+i+'">설계 근거 상세</button><button data-big="1">크게 보기</button>'}
+ $('simacts').innerHTML='<button data-go="'+workIdx(i)+'">수행 내용</button><button data-replay="'+i+'">처음부터 재생</button><button class="detailbtn" data-detail="'+i+'">설계 근거 상세</button><button data-big="1" aria-pressed="'+focus+'" title="현장 화면만 크게 보기 / 패널과 함께 보기">'+(focus?'패널 함께 보기':'크게 보기')+'</button>'}
 
 /* ---------- 이동 ---------- */
 function show(n,opt){n=Math.max(0,Math.min(pages.length-1,n));const p=pages[n],prev=pages[cur];
  if(prev.t==='sim'&&(p.t!=='sim'||p.u!==prev.u)){const s=sim(prev.u);s&&s.pause()}
- cur=n;const pg=$('page'),ss=$('simstage');
+ cur=n;const pg=$('page'),ss=$('simstage');$('simacts').hidden=p.t!=='sim';
  if(p.t==='sim'){pg.hidden=true;ss.hidden=false;simnav(p.u);mount(p.u,opt&&opt.play)}
  else{ss.hidden=true;pg.hidden=false;pg.innerHTML=p.t==='cover'?cover():p.t==='flow'?flow():p.t==='work'?work(p.u):end();
   if(!(opt&&opt.keep)){pg.firstElementChild.classList.add('appear');$('stage').scrollTop=0}}
@@ -244,7 +249,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  else if(d.detail!==undefined)detail(+d.detail);
  else if(d.play!==undefined)show(simIdx(+d.play),{play:1});
  else if(d.replay!==undefined){const s=sim(+d.replay);if(s){s.reset();s.play()}}
- else if(d.big){const bv=$('boardview');document.fullscreenElement?document.exitFullscreen():bv.requestFullscreen&&bv.requestFullscreen()}});
+ else if(d.big){focus=!focus;simnav(pages[cur].u);fit()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.hot'))show(+e.target.closest('.hot').dataset.go)});
 $('brand').onclick=()=>show(0);$('before').onclick=()=>show(cur-1);$('after').onclick=()=>show(cur+1);
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};

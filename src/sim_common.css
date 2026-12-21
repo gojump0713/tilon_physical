@@ -1,6 +1,6 @@
 :root{--ink:#0f1b33;--blue:#1f4bff;--cyan:#56d4ea;--green:#12a374;--amber:#e39a17;--coral:#f0503f;--gray:#687890;--line:#dbe3ee;--bg:#e9eef6;--scene:#0d172d}
 *{box-sizing:border-box}
-html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+html,body{margin:0;width:100vw;height:100vh;min-width:1290px;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
 button,select,input{font:inherit;letter-spacing:inherit}
 .app{position:absolute;inset:0;padding:14px 28px 0}
 .head{height:62px;display:flex;justify-content:space-between;align-items:center}
@@ -94,4 +94,53 @@ svg text{font-family:Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",
 .wire{fill:none;stroke:#35507f;stroke-width:2}
 .flow{fill:none;stroke:#56d4ea;stroke-width:2.6;stroke-dasharray:7 9;stroke-linecap:round}
 .flow.bad{stroke:#ff6b5c}.flow.warn{stroke:#ffb547}.flow.good{stroke:#3fe0a8}
+/* ── 넓은 배치(html.wide, 2620×1080): 현장 화면을 왼쪽에 크게 두고 패널은 모두 오른쪽 ──
+   ── 크게 보기(html.focus, 크기 가변): 현장 화면과 해설 줄만 ── */
+.ctitle{display:none;font-size:27px;font-weight:800;letter-spacing:-.045em;white-space:nowrap;margin-right:16px;color:var(--ink)}
+.wide .ctitle,.focus .ctitle{display:block}
+.wide .app,.focus .app{padding:12px 28px 0}
+.wide .ctrl,.focus .ctrl{height:44px}
+.wide .ctrl button,.wide .ctrl select,.focus .ctrl button,.focus .ctrl select{font-size:17px;height:40px}
+.wide .ctrl button.primary,.focus .ctrl button.primary{min-width:150px}
+.wide .legend,.focus .legend{font-size:15px;gap:10px}
+.wide .clock,.focus .clock{font-size:18px;min-width:128px}
+.wide .steps,.focus .steps{height:40px}
+.wide .step,.focus .step{font-size:17.5px;padding-top:5px}
+.wide .shead,.focus .shead{height:38px;font-size:19px;padding:0 22px}
+.wide .shead span,.focus .shead span{font-size:16px;padding:3px 12px}
+.wide .scene svg,.focus .scene svg{width:100%;height:auto}
+.wide .scap,.focus .scap{font-size:19px;left:22px;right:22px;bottom:12px}
+.wide .act,.focus .act{height:76px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:26px;padding:0 22px}
+.wide .act .chead,.focus .act .chead{grid-row:1/3;height:auto;padding:0 26px 0 0;border-right:1px solid var(--line);flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;font-size:16.5px;align-self:stretch}
+.wide .act .chead em,.focus .act .chead em{font-size:14px}
+.wide .act .acttitle,.focus .act .acttitle{padding:0;font-size:24px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wide .act .actdesc,.focus .act .actdesc{padding:2px 0 0;font-size:16.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wide .foot,.focus .foot{height:20px;line-height:20px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 넓은 배치: 고정 좌표 */
+.wide .head,.wide .head>div,.wide .main,.wide .mon,.wide .lower{display:contents}
+.wide .head h1,.wide .brand b,.wide .brand span{display:none}
+.wide .ctrl,.wide #scrub,.wide .steps,.wide .scene,.wide .act,.wide .foot{position:absolute;left:28px;width:1911px;margin:0}
+.wide .ctrl{top:12px}.wide #scrub{top:58px}.wide .steps{top:76px}.wide .scene{top:124px;height:838px}.wide .act{top:970px}.wide .foot{top:1052px}
+.wide .head .sub,.wide .brand em,.wide .ent,.wide .api,.wide .lower>section{position:absolute;left:1953px;width:639px;margin:0}
+.wide .head .sub{top:10px;font-size:14.5px;line-height:1.38;max-height:41px;overflow:hidden}
+.wide .brand em{top:55px;font-size:13.5px;line-height:1.3;text-align:left}
+.wide .ent{top:82px;height:178px}
+.wide .api{top:268px;height:206px}
+.wide .lower>section:nth-child(1){top:482px;height:190px}
+.wide .lower>section:nth-child(2){top:680px;height:198px}
+.wide .lower>section:nth-child(3){top:886px;height:186px}
+.wide .ent .chead,.wide .api .chead,.wide .lower .chead{height:34px}
+.wide .kv{row-gap:2px}
+.wide .api pre{height:172px;padding:6px 14px;line-height:1.33}
+.wide .lower>section>svg{height:154px!important}
+.wide .logrow{height:30px}
+.wide table.mx th{padding:2px 4px}.wide table.mx td{height:24px;padding:1px 4px}.wide table.mx .badge{padding:1px 9px}
+/* 크게 보기: 위에서 아래로 흐르는 배치 */
+.focus .head,.focus .ent,.focus .api,.focus .lower{display:none}
+.focus .main{display:block;height:auto;margin-top:8px}
+.focus .scene{height:auto}
+.focus .mon{display:block;margin-top:8px}
+.focus .foot{margin-top:6px}
+@media(max-width:2100px){.focus .ctitle{display:none}}
+@media(max-width:1700px){.focus .legend{display:none}.focus .clock{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

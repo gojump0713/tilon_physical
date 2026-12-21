@@ -4,7 +4,7 @@
 {{style}}</style></head><body>
 <div class="app">
 <div class="head"><div><h1>{{h1}}</h1><p class="sub">{{sub}}</p></div><div class="brand"><b>TILON</b><span>PHYSICAL AI SECURITY · SCENARIO LAB</span><em>시나리오 시뮬레이션 · 수치는 설계서의 예시·초안값</em></div></div>
-<div class="ctrl"><button class="primary" id="play">시나리오 재생</button><button id="reset">처음부터</button><select id="scenario" aria-label="시나리오"></select><select id="speed" aria-label="재생 속도"><option value="1">1배속</option><option value="1.5">1.5배속</option><option value="2" selected>2배속</option><option value="0.5">0.5배속</option></select><button id="evidence">설계 근거와 시연 범위</button>
+<div class="ctrl"><b class="ctitle" aria-hidden="true">{{h1}}</b><button class="primary" id="play">시나리오 재생</button><button id="reset">처음부터</button><select id="scenario" aria-label="시나리오"></select><select id="speed" aria-label="재생 속도"><option value="1">1배속</option><option value="1.5">1.5배속</option><option value="2" selected>2배속</option><option value="0.5">0.5배속</option></select><button id="evidence">설계 근거와 시연 범위</button>
 <span class="legend">구현 상태 <span class="lg"><i style="background:#12a374"></i>가동</span><span class="lg"><i style="background:#e39a17"></i>PoC</span><span class="lg"><i style="background:#4c6fd6"></i>설계</span></span><span class="clock" id="clock"></span></div>
 <input type="range" id="scrub" min="0" max="60" step="0.05" value="0" aria-label="시연 시간">
 <div class="steps" id="steps"></div>
