@@ -86,9 +86,11 @@ def main():
     if '{{bundle}}' not in shell:
         sys.exit('shell.html에 {{bundle}} 자리가 없습니다.')
     html = shell.replace('{{bundle}}', bundle)
-    with open(OUT, 'w', encoding='utf-8') as f:
-        f.write(html)
-    print('완성: %s (%.2f MB)' % (os.path.basename(OUT), len(html.encode('utf-8')) / 1048576))
+    # index.html은 웹(GitHub Pages)에서 짧은 주소로 열기 위한 같은 내용의 사본
+    for path in (OUT, os.path.join(HERE, 'index.html')):
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(html)
+    print('완성: %s + index.html (%.2f MB)' % (os.path.basename(OUT), len(html.encode('utf-8')) / 1048576))
 
 
 if __name__ == '__main__':
