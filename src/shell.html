@@ -22,10 +22,11 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%231f4bff'/%3E%3Cstop%20offset='1'%20stop-color='%230b1860'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='url(%23g)'/%3E%3Crect%20x='14'%20y='15'%20width='36'%20height='10'%20rx='2.5'%20fill='%23fff'/%3E%3Crect%20x='27'%20y='15'%20width='10'%20height='35'%20rx='2.5'%20fill='%23fff'/%3E%3Ccircle%20cx='47.5'%20cy='44.5'%20r='5.5'%20fill='%233fe0ff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="fontcss">{{fonts}}</style>
 <style>
 :root{--blue:#1f4bff;--deep:#0d1a46;--text:#152241;--light:#65738a;--line:#dce3ef;--fs:clamp(16px,min(1.27vw,2.19vh),26px);--edge:clamp(20px,4vw,96px)}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:var(--fs)/1.45 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text);letter-spacing:-.025em;word-break:keep-all;background:#fff}
-button,select{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s}button:focus-visible{outline:3px solid #159ef0;outline-offset:2px}button:disabled{opacity:.32;cursor:default}button:not(:disabled):hover{color:var(--blue)}button:active{transform:translateY(1px)}[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.045em}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:var(--fs)/1.45 Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text);letter-spacing:-.025em;word-break:keep-all;background:#fff}
+button,select{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s}button:focus-visible{outline:3px solid #159ef0;outline-offset:2px}button:disabled{opacity:.32;cursor:default}button:not(:disabled):hover{color:var(--blue)}button:active{transform:translateY(1px)}[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
 #presenter{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:320px;background:#fff}
 #mast,#foot,.row,.bar,.actions,.switch,.simnav{display:flex;align-items:center}
 #mast{gap:2vw;padding:0 2.45vw;min-height:clamp(55px,8.4vh,96px);border-bottom:1px solid var(--line);z-index:3}
@@ -48,13 +49,13 @@ button,select{font:inherit;color:inherit;letter-spacing:inherit}button{backgroun
 .intro{background:linear-gradient(146deg,#0a2fd6 0%,#10237f 56%,#0b1238 100%);color:#fff;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:var(--edge);gap:2.8vh;min-height:100%}
 .intro:after{content:"";position:absolute;z-index:-1;width:49vw;height:49vw;left:22%;top:68%;border:2px solid #89adff55;border-radius:50%;box-shadow:0 0 0 2.2vw #7591fe15,0 0 0 4.4vw #7591fe18,0 0 0 6.6vw #7591fe12,0 0 0 8.8vw #7591fe0d}
 .intro .kicker{color:#bcdeff;font-size:max(.86em,14px);letter-spacing:.08em}
-.intro h1{font-size:min(4.2vw,7.4vh);font-weight:750;line-height:1.19;letter-spacing:-.057em}
+.intro h1{font-size:min(4.2vw,7.4vh);font-weight:750;line-height:1.19;letter-spacing:-.035em}
 .intro p{font-size:min(1.5vw,2.7vh);line-height:1.65;color:#e4ebff}.intro small{font-size:max(13px,.74em);color:#b9c6ef;line-height:1.55}
 .intro button{width:max-content;margin-top:1.2vh;background:#fff;color:#0c34c2!important;border-radius:7px;padding:.85em 1.5em;display:flex;align-items:center;gap:1em;font-size:1.04em;font-weight:700}.intro button:hover{background:#e4edff}
 .idxrows{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:0;padding:2.5vh 3.4vw}
 .idxrows button{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:2vw;border-bottom:1px solid var(--line);text-align:left;min-height:0}.idxrows button:last-child{border:none}
-.idxrows svg{width:100%;height:100%;max-height:16.4vh;display:block;transition:transform .22s}.idxrows button:hover svg{transform:scale(1.03)}.idxrows button:hover{background:#f4f7ff}
-.idxrows em{font-style:normal;font-weight:750;color:var(--blue);font-size:.86em;letter-spacing:.04em}.idxrows strong{font-size:min(1.85vw,3.3vh);display:block;letter-spacing:-.04em;color:var(--deep)}
+.idxrows img{width:100%;height:100%;min-height:0;max-height:16.4vh;object-fit:contain;display:block;transition:transform .22s}.idxrows button:hover img{transform:scale(1.03)}.idxrows button:hover{background:#f4f7ff}
+.idxrows em{font-style:normal;font-weight:750;color:var(--blue);font-size:.86em;letter-spacing:.04em}.idxrows strong{font-size:min(1.85vw,3.3vh);display:block;letter-spacing:-.028em;color:var(--deep)}
 .idxrows small{font-size:max(15px,.96em);font-weight:500;color:#536380;display:block;margin-top:.28em}
 /* 수행 내용 */
 .work,.end,.flow{max-width:2400px;padding:clamp(17px,3vh,52px) var(--edge) clamp(13px,2.6vh,38px);display:flex;flex-direction:column;gap:2.1vh}
@@ -136,12 +137,7 @@ let cur=0,viewSel={};const frames={};
 
 /* ---------- 그림 조각 ---------- */
 const DK='#0d172d',NB='fill="#16294a" stroke="#2e4674" stroke-width="1.4"';
-const ICON=[
- '<rect x="14" y="38" width="46" height="44" rx="5" '+NB+'/><circle cx="37" cy="60" r="10" fill="none" stroke="#56d4ea" stroke-width="3"/><path d="M37 50v10l7 5" stroke="#56d4ea" stroke-width="3" fill="none"/><path class="fl" d="M60 60H96" stroke="#56d4ea"/><rect x="96" y="22" width="52" height="76" rx="7" fill="#1f4bff"/><path d="M108 40h28M108 54h28M108 68h28M108 82h28" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="fl" d="M148 60H182" stroke="#3fe0a8"/><rect x="182" y="40" width="44" height="40" rx="5" '+NB+'/><path d="M194 60l7 7 13-14" stroke="#3fe0a8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M122 98v10" stroke="#ff6b5c" stroke-width="3"/><circle cx="122" cy="110" r="5" fill="#ff6b5c"/>',
- '<rect x="14" y="34" width="56" height="40" rx="4" '+NB+'/><rect x="34" y="74" width="16" height="8" fill="#2e4674"/><rect x="24" y="82" width="36" height="5" rx="2" fill="#2e4674"/><path class="fl" d="M70 54H104" stroke="#56d4ea"/><rect x="104" y="42" width="30" height="26" rx="4" fill="#1f4bff"/><path d="M111 42v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#9db8ff" stroke-width="3.4"/><path class="fl" d="M134 54H160" stroke="#3fe0a8"/><rect x="160" y="14" width="66" height="28" rx="5" fill="#123f38" stroke="#3fe0a8" stroke-width="1.6"/><rect x="160" y="48" width="66" height="28" rx="5" '+NB+'/><rect x="160" y="82" width="66" height="28" rx="5" '+NB+'/><path d="M152 45h82M152 79h82" stroke="#ff6b5c" stroke-width="2.4" stroke-dasharray="5 4"/>',
- '<rect x="16" y="16" width="208" height="22" rx="5" '+NB+'/><rect x="16" y="16" width="120" height="22" rx="5" fill="#1f4bff"/><rect x="16" y="50" width="208" height="22" rx="5" '+NB+'/><rect x="16" y="50" width="176" height="22" rx="5" fill="#ff6b5c"/><rect x="16" y="84" width="208" height="22" rx="5" '+NB+'/><rect x="16" y="84" width="84" height="22" rx="5" fill="#3fe0a8"/><path d="M160 10v102" stroke="#ffc35e" stroke-width="3.4" stroke-dasharray="6 4"/><path d="M160 4l-7 9h14z" fill="#ffc35e"/>',
- '<path d="M22 22h34l14 14v62H22z" fill="#dfe8f1"/><path d="M56 22v14h14z" fill="#9db0c4"/><path d="M32 50h28M32 60h28M32 80h18" stroke="#6f8499" stroke-width="3"/><rect x="31" y="67" width="30" height="7" fill="#ffb547"/><path class="fl" d="M70 60H102" stroke="#56d4ea"/><circle cx="126" cy="56" r="22" fill="none" stroke="#56d4ea" stroke-width="5"/><path d="M142 72l16 16" stroke="#56d4ea" stroke-width="7" stroke-linecap="round"/><path class="fl" d="M164 60H186" stroke="#3fe0a8"/><circle cx="206" cy="60" r="18" fill="#123f38" stroke="#3fe0a8" stroke-width="2"/><path d="M197 60l7 7 12-13" stroke="#3fe0a8" stroke-width="4" fill="none" stroke-linecap="round"/>'];
-const icon=i=>'<svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" rx="10" fill="'+DK+'"/>'+ICON[i]+'</svg>';
+const icon=i=>'<img src="'+B.icons[U[i].key]+'" alt="" draggable="false">';
 function flowMap(){
  const T=(x,y,s,o)=>'<text x="'+x+'" y="'+y+'" '+(o||'font-size="19" font-weight="750" fill="#e6eefb"')+'>'+s+'</text>',
   S=(x,y,s)=>T(x,y,s,'font-size="14.5" fill="#93a8c6"'),
@@ -187,7 +183,7 @@ function flowMap(){
  return s+'</svg>'}
 
 /* ---------- 화면 ---------- */
-function cover(){return'<section class="slide cover"><div class="intro"><span class="kicker">PHYSICAL AI SECURITY · 1차년도 산출물</span><h1>1차년도 산출물을<br>공장 현장에 적용하면</h1><p>보안형 AI VDI 플랫폼(eVDI), Internal AI 분석 시스템, Node Agent, API 설계가 제조 현장에서 어떻게 동작하는지 네 장면으로 시연합니다.</p><button data-go="1">전체 흐름 보기 <span class="playglyph"></span></button><small>'+esc(C.project)+'<br>'+esc(C.docs)+'</small></div><div class="idxrows">'+
+function cover(){return'<section class="slide cover"><div class="intro"><span class="kicker">PHYSICAL AI SECURITY · 1차년도 산출물</span><h1>1차년도 산출물을<br>공장 현장에 적용하면</h1><p>보안형 AI VDI 플랫폼(eVDI), Internal AI 분석 시스템,<br>Node Agent, API 설계가 제조 현장에서<br>어떻게 동작하는지 시연합니다.</p><button data-go="1">전체 흐름 보기 <span class="playglyph"></span></button><small>'+esc(C.project)+'</small></div><div class="idxrows">'+
  U.map((u,i)=>'<button data-go="'+workIdx(i)+'">'+icon(i)+'<span><em>'+u.no+'</em><strong>'+esc(u.name)+'</strong><small>'+esc(u.idx)+'</small></span></button>').join('')+'</div></section>'}
 function flow(){return'<section class="slide flow"><div class="bar"><span class="kicker">전체 흐름 · 공장 현장 → eVDI 시범환경 → 결과물</span><time>번호를 누르면 해당 장면의 시연으로 이동합니다</time></div><div class="title"><h2>데이터가 들어오고, 학습하고, 결과물이 나가는 길목 네 곳을 통제합니다</h2></div><div class="map">'+flowMap()+'</div><div class="actions"><p>구현 상태 '+st('가동')+st('PoC')+st('설계')+' — 설계 단계 항목은 2차년도부터 구현합니다.</p>'+
  U.map((u,i)=>'<button class="'+(i?'linebutton':'primary')+'" data-go="'+workIdx(i)+'">'+u.no+' '+esc(u.menu)+'</button>').join('')+'</div></section>'}
@@ -216,7 +212,7 @@ function mount(i,autoplay){const key=U[i].key;let f=frames[i];
  if(!f){f=document.createElement('iframe');f.title=U[i].name+' 시뮬레이터';f.setAttribute('scrolling','no');
   f.addEventListener('load',()=>{try{f.contentDocument.addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName,form=tg==='SELECT'||tg==='INPUT';
     if(form&&!/^Page|^Home$|^End$/.test(e.key))return;if(keys(e))e.stopImmediatePropagation()},true)}catch(e){}go()});
-  f.srcdoc=dec(B.docs[key]);frames[i]=f;$('boardview').appendChild(f)}else go();
+  f.srcdoc=dec(B.docs[key]).replace('</head>','<style>'+$('fontcss').textContent+'</style></head>');frames[i]=f;$('boardview').appendChild(f)}else go();
  fit()}
 function simnav(i){const u=U[i];
  $('simstage').querySelector('.simnav').innerHTML='<strong>'+u.no+' · '+esc(u.name)+'</strong><button data-go="'+workIdx(i)+'">수행 내용</button><button data-replay="'+i+'">처음부터 재생</button><button class="push detailbtn" data-detail="'+i+'">설계 근거 상세</button><button data-big="1">크게 보기</button>'}

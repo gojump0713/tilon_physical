@@ -1,6 +1,6 @@
 :root{--ink:#0f1b33;--blue:#1f4bff;--cyan:#56d4ea;--green:#12a374;--amber:#e39a17;--coral:#f0503f;--gray:#687890;--line:#dbe3ee;--bg:#e9eef6;--scene:#0d172d}
 *{box-sizing:border-box}
-html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
 button,select,input{font:inherit;letter-spacing:inherit}
 .app{position:absolute;inset:0;padding:14px 28px 0}
 .head{height:62px;display:flex;justify-content:space-between;align-items:center}
@@ -84,7 +84,7 @@ table.mx td:first-child,table.mx th:first-child{text-align:left}
 .dot.pass{background:var(--green)}.dot.block{background:var(--coral)}.dot.hold{background:var(--amber)}.dot.run{background:var(--blue);animation:pulse .7s infinite alternate}
 @keyframes pulse{from{opacity:.45}to{opacity:1}}
 /* svg text */
-svg text{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+svg text{font-family:Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 .zt{font-size:13px;font-weight:800;fill:#7e96ba;letter-spacing:.05em}
 .t{font-size:14.5px;font-weight:750;fill:#e6eefb}
 .s{font-size:12.5px;fill:#93a8c6}

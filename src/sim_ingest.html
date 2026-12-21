@@ -40,7 +40,7 @@
 <path id="rail" d="M350 265H914" fill="none" stroke="#2c436e" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
 <path id="railflow" class="flow" d="M350 265H914" opacity=".0"/>
 <g id="gates"></g>
-<rect class="nb" x="470" y="388" width="220" height="54" rx="8" style="stroke:#7a2f2a"/><text x="484" y="411" font-size="14.5" font-weight="800" fill="#ffb3a9">차단</text><text class="s" x="484" y="430">401 · 422 INSPECTION_BLOCKED</text><text id="cBlock" x="676" y="425" text-anchor="end" font-size="27" font-weight="800" fill="#ff8a7c">0</text>
+<rect class="nb" x="470" y="388" width="220" height="54" rx="8" style="stroke:#7a2f2a"/><text x="484" y="411" font-size="14.5" font-weight="800" fill="#ffb3a9">차단</text><text class="s" x="484" y="431" style="font-size:11px">401 · 422 INSPECTION_BLOCKED</text><text id="cBlock" x="676" y="414" text-anchor="end" font-size="22" font-weight="800" fill="#ff8a7c">0</text>
 <rect class="nb" x="712" y="388" width="170" height="54" rx="8" style="stroke:#7a5d1f"/><text x="726" y="411" font-size="14.5" font-weight="800" fill="#ffd684">보류</text><text class="s" x="726" y="430">관리자 확인 대기</text><text id="cHold" x="868" y="425" text-anchor="end" font-size="27" font-weight="800" fill="#ffc35e">0</text>
 <!-- eVDI -->
 <rect class="zone" x="914" y="14" width="362" height="438" rx="12"/>
@@ -173,7 +173,7 @@ function render(t,c){const L=P[c.mode];
  const vb=$('vBadge');vb.className='badge '+(done?p.v:shown?'info':'');vb.textContent=done?KN[p.v]:shown?'검사 중':'대기';
  // 차트
  s='';L.forEach((q,i)=>{if(t<T0[i])return;const x=108+i*112,y=136-q.temp*.7,dn=t-T0[i]>=vt(q),c2=!dn?'#1f4bff':q.v==='pass'?'#12a374':q.v==='hold'?'#e39a17':'#f0503f';
-  s+='<path d="M'+x+' 136V'+y.toFixed(1)+'" stroke="'+c2+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+c2+'" stroke="#fff" stroke-width="2"/><text x="'+(x+11)+'" y="'+(y+4).toFixed(1)+'" font-size="12.5" font-weight="800" fill="'+c2+'">'+q.temp.toFixed(1)+'℃</text><text x="'+x+'" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#33435e">'+q.n+' '+q.lab+'</text><text x="'+x+'" y="166" text-anchor="middle" font-size="11.5" fill="#7b889b">진동 '+q.vib.toFixed(2)+' · seq '+q.seq+'</text>'});html('pts',s);
+  s+='<path d="M'+x+' 136V'+y.toFixed(1)+'" stroke="'+c2+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+c2+'" stroke="#fff" stroke-width="2"/><text x="'+(x+11)+'" y="'+(y+4).toFixed(1)+'" font-size="12.5" font-weight="800" fill="'+c2+'">'+q.temp.toFixed(1)+'℃</text><text x="'+x+'" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#33435e">'+q.n+' '+q.lab+'</text><text x="'+x+'" y="166" text-anchor="middle" font-size="10.5" fill="#7b889b">진동 '+q.vib.toFixed(2)+' · seq '+q.seq+'</text>'});html('pts',s);
  // 관문 표
  const dot=g=>'<td><i class="dot '+['','run','pass','block','hold'][g]+'">'+['','','✓','✕','!'][g]+'</i></td>';
  html('mx',L.map((q,i)=>{const z=ps(q,t-T0[i]),dn=t-T0[i]>=vt(q);return'<tr><td><b>'+q.n+'</b> '+q.lab+'</td>'+z.g.map(dot).join('')+'<td>'+(dn?'<b class="badge '+q.v+'">'+KN[q.v]+'</b>':t>=T0[i]?'<b class="badge info">검사 중</b>':'—')+'</td></tr>'}).join(''));

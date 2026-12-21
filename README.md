@@ -26,6 +26,12 @@
 python build.py
 ```
 
+## 글꼴과 그림
+
+- 글꼴은 페이퍼로지(Paperlogy, SIL Open Font License 1.1)입니다. 화면에 쓰인 글자만 남긴 파일(`src/fonts/*.woff2`)을 HTML 안에 넣어, 글꼴이 설치되지 않은 PC에서도 같은 모양으로 보입니다. 코드·로그 문자열만 고정폭 글꼴을 씁니다.
+- 문구에 새 글자를 쓰면 `python build.py`가 글꼴 파일을 다시 만듭니다. 이때 PC에 Paperlogy 글꼴(`Paperlogy-*.ttf`)과 `fonttools`, `brotli`가 있어야 하며, 없으면 새 글자만 대체 글꼴로 보입니다.
+- 표지의 네 장면 그림은 `src/icons/*.webp`(AI로 만든 3D 그림)입니다.
+
 ## 표기 기준
 
 구현 상태는 설계서 기준입니다 — [가동] 시범환경 운영 중, [PoC] 사내 기초 검증 완료, [설계] 설계 단계.
