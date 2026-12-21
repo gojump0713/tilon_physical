@@ -1,0 +1,212 @@
+@@meta
+{"title":"틸론 · 결과물 반출 시뮬레이터","h1":"결과물 반출 · 민감정보 검사 · 승인 · 감사로그","sub":"반출은 기본 차단입니다. 신청한 파일만 검사와 승인을 거쳐 나가고, 판정과 승인자가 기록으로 남습니다.","sceneTitle":"접근용 VM → 반출 통제(검사·승인) → 시범환경 밖","foot":"<b>시연 범위</b> 직접 반출 차단은 Dstation 접근 제어 [임시 통제(제안)], 반출 신청·민감정보 검사·승인·감사로그는 [설계] 단계로 2차년도에 구현합니다. tr-0345·전화번호 2건·840ms는 API 설계서의 예시 값이고, 마스킹 후 재신청과 모델 가중치 파일은 시연용 가정입니다(보류 처리 절차는 미정)."}
+@@style
+.rec{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:2px 16px 0;font-size:13.8px;margin:0}
+.rec dt{color:#71809a;white-space:nowrap}.rec dd{margin:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec dd.no{color:#b12b19}.rec dd.dim{color:#a3b0c4;font-weight:500}
+.stl{padding:8px 16px 0;font-size:12.5px;color:#71809a}
+.stl code{font:12px Consolas,"Malgun Gothic",monospace;letter-spacing:0;color:#40516d}
+table.mx td.l{text-align:left}
+@@scene
+<!-- 접근용 VM -->
+<rect class="zone" x="14" y="14" width="410" height="438" rx="12"/>
+<text class="zt" x="30" y="38">도메인 1 · 접근용 VM (Windows)</text><g data-chip="가동" transform="translate(370 24)"/>
+<path class="wire" d="M408 134H432V82H456M408 198H432V134"/>
+<g filter="url(#sh)"><rect x="30" y="50" width="378" height="250" rx="8" fill="#16294a" stroke="#3a5a94" stroke-width="1.5"/><path d="M30 76V58a8 8 0 0 1 8-8h362a8 8 0 0 1 8 8v18z" fill="#1f4bff"/>
+<text x="44" y="68" font-size="12.5" font-weight="800" fill="#fff">접근용 VM · domain-1 · sess-0031</text><circle cx="392" cy="63" r="4" fill="#9db8ff"/><circle cx="378" cy="63" r="4" fill="#9db8ff"/></g>
+<text class="s" x="44" y="96">작업 폴더 · 학습 결과물</text>
+<rect id="fr0" class="nb" x="42" y="106" width="354" height="56" rx="7"/><g transform="translate(54 118)"><path d="M0 0h16l8 8v24H0z" fill="#dfe8f1"/><path d="M16 0v8h8z" fill="#9db0c4"/><path d="M5 14h14M5 19h14M5 24h9" stroke="#6f8499" stroke-width="1.6"/></g>
+<text class="t" x="90" y="130">model-report.pdf</text><text class="s" x="90" y="149">482,113 bytes · 월간 결과 보고</text><text id="fs0" x="386" y="130" text-anchor="end" font-size="12.5" font-weight="800" fill="#93a8c6"> </text>
+<rect id="fr1" class="nb" x="42" y="170" width="354" height="56" rx="7"/><g transform="translate(54 182)"><path d="M0 0h16l8 8v24H0z" fill="#d9c9f5"/><path d="M16 0v8h8z" fill="#a98fd9"/><path d="M5 15h4v4H5zM11 15h4v4h-4zM17 15h2v4h-2zM5 21h4v4H5zM11 21h4v4h-4z" fill="#6a4fb0"/></g>
+<text class="t" x="90" y="194">bearing-anomaly-v3.pt</text><text class="s" x="90" y="213">모델 가중치 · 학습 결과</text><text id="fs1" x="386" y="194" text-anchor="end" font-size="12.5" font-weight="800" fill="#93a8c6"> </text>
+<path d="M54 262h22" stroke="#3fe0a8" stroke-width="2.4" marker-end="url(#ar)"/><text class="s" x="86" y="258" style="fill:#7ff0c4">파일 반입 — 허용</text><text class="s" x="86" y="278">파일 반출 — 신청 → 검사 → 승인 경로만 허용</text>
+<text class="s" x="30" y="324">직접 반출 경로 · Dstation 접근 제어</text><g data-chip="임시 통제" transform="translate(330 310)"/>
+<g id="chs"></g>
+<!-- 통제 -->
+<rect class="zone" x="440" y="14" width="444" height="438" rx="12" style="fill:#12203f"/>
+<text class="zt" x="456" y="38">반입·반출 통제 · 검사 · 승인</text><g data-chip="설계" transform="translate(826 24)"/>
+<rect id="bRq" class="nb" x="456" y="50" width="200" height="64" rx="9"/><text class="t" x="470" y="72">반출 신청 접수</text><text class="m" x="470" y="89">E-04 /api/v1/transfers</text><text id="rqS" x="470" y="106" font-size="12" font-weight="700" fill="#ffd684"> </text>
+<path class="wire" d="M656 82H676"/><rect id="bIn" class="nb" x="676" y="50" width="192" height="64" rx="9"/><text class="t" x="690" y="72">수신함</text><text class="m" x="690" y="89" id="inP">/inbox/export/—/</text><text id="inS" x="690" y="106" font-size="12" font-weight="700" fill="#9fe3f0"> </text>
+<path class="wire" d="M772 114V130"/>
+<rect id="bSc" class="nb" x="456" y="130" width="412" height="190" rx="10" style="fill:#13233f"/><text class="t" x="470" y="154">검사 엔진 · 민감정보 검사</text><text class="s" x="662" y="154">Internal AI · I-02</text>
+<g id="pages"></g><path id="beam" d="M0 164v64" stroke="#56d4ea" stroke-width="3" opacity="0" filter="url(#glow)"/>
+<text class="s" x="470" y="248">룰(정규식·체크섬) → 개체명 인식 모델 → 파일 형식 식별</text>
+<text id="scS" x="470" y="274" font-size="14.5" font-weight="800" fill="#93a8c6">검사 대기</text><text id="scE" x="470" y="298" class="m"> </text>
+<path class="wire" d="M662 320V336"/>
+<rect id="bAp" class="nb" x="456" y="336" width="412" height="100" rx="10"/><circle cx="482" cy="366" r="9" fill="#9db8ff"/><path d="M466 396c2-18 30-18 32 0z" fill="#9db8ff"/>
+<text class="t" x="512" y="362">승인 절차</text><text class="s" x="584" y="362">관리자 확인 · 판정과 승인자를 함께 기록</text><g id="apPills"></g>
+<path class="wire" d="M868 386H892V135H916"/><path id="fOut" class="flow good" d="M868 386H892V135H916" opacity="0"/>
+<!-- 밖 -->
+<rect class="zone" x="900" y="14" width="376" height="438" rx="12"/>
+<text class="zt" x="916" y="38">시범환경 밖 · 참여기업 A사</text>
+<rect id="bOut" class="nb" x="916" y="50" width="344" height="170" rx="9"/><text class="t" x="930" y="76">반출 완료</text><text class="s" x="930" y="96">승인된 결과물만 밖으로 나갑니다</text>
+<text id="kOut" x="1216" y="92" text-anchor="end" font-size="36" font-weight="800" fill="#7ff0c4">0</text><text class="s" x="1222" y="90">건</text>
+<g id="outF" opacity="0"><rect x="930" y="114" width="316" height="92" rx="8" fill="#123f38" stroke="#3fe0a8" stroke-width="1.6"/><g transform="translate(946 130)"><path d="M0 0h20l10 10v30H0z" fill="#dfe8f1"/><path d="M20 0v10h10z" fill="#9db0c4"/><path d="M6 18h18M6 24h18M6 30h12" stroke="#6f8499" stroke-width="1.8"/></g>
+<text class="t" x="990" y="148">model-report.pdf</text><text class="s" x="990" y="168" id="outS" style="fill:#9fe6cd"> </text><text class="s" x="990" y="188" style="fill:#9fe6cd">판정 pass · 승인자 기록 · 해시 보관</text></g>
+<rect class="nb" x="916" y="236" width="344" height="204" rx="9"/><text class="t" x="930" y="262">밖으로 나가지 못한 것</text><g id="noRows"></g>
+<g id="tok" opacity="0" filter="url(#glow)"><path id="tokP" d="M-11 -14h14l8 8v20h-22z" fill="#56d4ea"/><path d="M-6 -2h12M-6 4h12M-6 9h8" stroke="#0d172d" stroke-width="2"/><text id="tokT" y="-20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#e6eefb"> </text></g>
+<!-- 감사로그 -->
+<text class="zt" x="30" y="480">감사로그 · 해시 체인</text><text class="s" x="30" y="498">I-07 · 추가만 가능</text>
+<g id="chain"></g>
+<rect class="nb" x="930" y="462" width="330" height="40" rx="8"/><circle id="unsDot" cx="950" cy="482" r="6" fill="#3a4d70"/><text class="t" x="966" y="478" font-size="13">UNS/MQTT 보안 이벤트</text><text class="m" x="966" y="494">jbnu/v1/security/evdi/transfer</text>
+@@entity
+<div class="chead"><span>현재 반출 요청</span><b class="badge" id="tBadge">대기</b></div>
+<dl class="kv">
+<dt>요청 번호</dt><dd id="eId" class="mono"></dd>
+<dt>대상 파일</dt><dd id="eFile"></dd>
+<dt>검사 판정</dt><dd id="eVer" class="mono"></dd>
+<dt>탐지 내용</dt><dd id="eFind" class="mono"></dd>
+<dt>승인</dt><dd id="eAp"></dd>
+<dt>상태</dt><dd id="eSt" class="mono"></dd>
+</dl>
+@@lower
+<section class="card"><div class="chead"><span>반출 요청별 판정과 상태</span><em>E-04 조회 응답 기준</em></div>
+<div class="pbody"><table class="mx"><thead><tr><th>요청</th><th>파일</th><th>검사 판정</th><th>탐지 종류 · 건수</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="stl">상태 흐름 <code>waiting_upload → inspecting → approved · held · blocked → completed</code></div></section>
+<section class="card"><div class="chead"><span>기록에 남는 것 · 남기지 않는 것</span><em>D-204 반입·반출 기록 · 감사로그</em></div>
+<dl class="rec">
+<dt>판정</dt><dd id="r0" class="dim">—</dd>
+<dt>탐지 종류·건수·위치</dt><dd id="r1" class="dim">—</dd>
+<dt>판정 엔진</dt><dd id="r2" class="dim">—</dd>
+<dt>승인자</dt><dd id="r3" class="dim">—</dd>
+<dt>탐지된 값 자체</dt><dd class="no">남기지 않음 — 응답·로그 모두 (REQ-IAI-202)</dd>
+<dt>검사 엔진 무응답 시</dt><dd>반출 차단 · 반입 보류 (ADR-228, 초안값)</dd>
+</dl></section>
+@@modal
+<h2>설계 근거와 시연 범위 — 결과물 반출</h2>
+<h3>설계서에 정한 내용</h3>
+<ul><li>파일 반입·반출은 접근용 VM의 지정 경로로만 하고, 반출은 기본 차단하며 승인된 경우에만 허용합니다 (REQ-VDI-204). 현재는 Dstation 접근 제어로 반입만 허용하고 반출을 차단합니다 (임시 통제 제안)</li>
+<li>UC-12: ① 접근용 VM에서 반출 요청(IF-204) ② 반입·반출 통제가 파일을 검사 엔진에 전달(IF-222) ③ 판정과 탐지한 민감정보의 종류·건수·위치를 반환. 탐지된 값 자체는 남기지 않습니다</li>
+<li>민감정보 종류: personal.*, credential.*, confidential.*, model.weights. 판정은 통과·보류·차단이며 판정과 승인자를 감사 기록으로 남깁니다 (REQ-VDI-205, TH-27)</li>
+<li>검사 엔진이 응답하지 않으면 반출은 차단하고 반입은 보류합니다 (ADR-228, 초안값)</li></ul>
+<h3>시연에서 가정한 내용</h3>
+<ul><li>tr-0345, model-report.pdf(482,113 bytes), personal.phone 2건(3쪽·7쪽), 840ms는 API 설계서의 예시 값입니다.</li>
+<li>보류된 파일을 마스킹해 다시 신청하는 흐름, 승인자 식별자, 모델 가중치 파일과 그 판정, 이벤트 이름(transfer.held 등)은 시연용 가정입니다. 보류 처리 절차는 설계서에서 아직 정하지 않았습니다.</li>
+<li>반출 검사·승인은 2차년도 구현 대상이며 관련 시험(TC-204·208·222·223)은 미시험입니다. 민감정보 탐지정확도는 1차년도 평가기준 수립, 2차년도 80% 이상이 목표입니다.</li></ul>
+@@script
+const CHN=[['USB 저장장치',30],['클립보드',160],['네트워크 드라이브',290]];
+$('chs').innerHTML=CHN.map(([n,x],i)=>'<rect id="ch'+i+'" class="nb" x="'+x+'" y="334" width="118" height="102" rx="8"/>'+
+ (i===0?'<g transform="translate('+(x+45)+' 348)"><rect width="28" height="20" rx="3" fill="#8196ab"/><rect x="6" y="-8" width="16" height="9" fill="#c7d4df"/></g>':i===1?'<g transform="translate('+(x+46)+' 344)"><rect width="26" height="30" rx="3" fill="#8196ab"/><rect x="7" y="-4" width="12" height="8" rx="2" fill="#c7d4df"/><path d="M6 12h14M6 18h14" stroke="#22364c" stroke-width="2"/></g>':'<g transform="translate('+(x+42)+' 348)"><rect width="34" height="22" rx="3" fill="#8196ab"/><circle cx="26" cy="15" r="2.5" fill="#7ff0c4"/><path d="M5 8h14" stroke="#22364c" stroke-width="2"/></g>')+
+ '<text x="'+(x+59)+'" y="396" text-anchor="middle" font-size="13" font-weight="750" fill="#e6eefb">'+n+'</text><text id="cs'+i+'" x="'+(x+59)+'" y="416" text-anchor="middle" font-size="12" font-weight="700" fill="#93a8c6">기본 차단</text>'+
+ '<g id="cx'+i+'" opacity="0" transform="translate('+(x+100)+' 350)"><circle r="11" fill="#ff6b5c" filter="url(#glow)"/><path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>').join('');
+const APL=['확인 중','보류','승인','차단'],APC=['#56d4ea','#ffc35e','#3fe0a8','#ff6b5c'];
+$('apPills').innerHTML=APL.map((n,i)=>'<rect id="ap'+i+'" x="'+(512+i*88)+'" y="384" width="80" height="36" rx="7" fill="#16294a" stroke="#2e4674" stroke-width="1.5"/><text id="at'+i+'" x="'+(552+i*88)+'" y="407" text-anchor="middle" font-size="14" font-weight="800" fill="#7e96ba">'+n+'</text>').join('');
+const W1=[[408,134],[432,134],[432,82],[456,82]],W2=[[408,198],[432,198],[432,82],[456,82]];
+const SEG=[[1,2.6,[[219,296],[219,320],[89,320],[89,342]],'d'],[3.2,4.8,[[219,296],[219,342]],'d'],[5.4,7,[[219,296],[219,320],[349,320],[349,342]],'d'],
+ [9,11.5,W1,'d'],[12.5,14,[[656,82],[676,82]],'d'],[14.5,16,[[772,114],[772,138]],'d'],[36.5,38,[[662,320],[662,344]],'d'],[40,43.5,[[868,386],[892,386],[892,135],[936,135]],'d'],
+ [47,49,W2,'w'],[49.3,50.2,[[656,82],[676,82]],'w'],[50.4,51,[[772,114],[772,138]],'w']];
+const SN=m=>m==='sens',AD='did:facosjbnu:user:m004';
+function cur(t,s){const idW=s?'tr-0347':'tr-0346';
+ if(t<1)return{id:'—',file:'—',v:'—',f:'—',a:'—',st:'요청 없음',b:['','대기']};
+ if(t<8.5){const n=(t>=2.6)+(t>=4.8)+(t>=7);return{id:'신청 없음',file:'USB · 클립보드 · 드라이브로 직접 복사',v:'검사 대상 아님',f:'—',a:'—',st:'기본 차단 '+n+'건',b:[n?'block':'info',n?'차단':'시도']}}
+ const F='model-report.pdf · 482,113 bytes';
+ if(t<16)return{id:'tr-0345',file:F,v:'검사 전',f:'—',a:'—',st:t<11.5?'신청 중':t<14?'waiting_upload':'inspecting',b:['info','접수']};
+ if(t<24)return{id:'tr-0345',file:F,v:'검사 중',f:'—',a:'—',st:'inspecting',b:['info','검사 중']};
+ if(s){if(t<29)return{id:'tr-0345',file:F,v:'hold',f:'personal.phone × 2 · 3쪽 · 7쪽',a:'보류 · 관리자 확인',st:'held',b:['hold','보류']};
+  if(t<34.5)return{id:'tr-0346 · 마스킹본 재신청',file:F,v:'재검사 중',f:'—',a:'—',st:'inspecting',b:['info','재검사']}}
+ const id=s?'tr-0346 · 마스킹본':'tr-0345';
+ if(t<39.5)return{id,file:F,v:'pass',f:'없음',a:'승인자 확인 중',st:'승인 대기',b:['info','승인 대기']};
+ if(t<43.5)return{id,file:F,v:'pass',f:'없음',a:'승인 · '+AD,st:'approved',b:['pass','승인']};
+ if(t<46.5)return{id,file:F,v:'pass',f:'없음',a:'승인 · '+AD,st:'completed',b:['pass','반출 완료']};
+ const G='bearing-anomaly-v3.pt · 모델 가중치';
+ if(t<51)return{id:idW,file:G,v:'검사 전',f:'—',a:'—',st:t<49?'신청 중':'inspecting',b:['info','접수']};
+ if(t<53.5)return{id:idW,file:G,v:'형식 식별 중',f:'—',a:'—',st:'inspecting',b:['info','검사 중']};
+ return{id:idW,file:G,v:'block',f:'model.weights × 1',a:'승인 대상 아님',st:'blocked',b:['block','차단']}}
+const S=(name,end,title,desc,caption,tone)=>({name,end,title,desc,caption,tone:tone||''});
+const S1=S('직접 반출 차단',8,'USB·클립보드·드라이브로 나가는 길은 기본 차단입니다.','접근용 VM이 유일한 통로이고, 직접 복사 경로는 접근 제어가 막습니다. 반입은 허용합니다.','엔지니어가 결과물을 직접 복사해 가져가려 합니다.','warn'),
+ S2=S('반출 신청',16,'반출은 신청으로만 시작합니다.','파일 이름·크기·해시와 사유를 적어 신청하면 수신함 경로가 열립니다. 파일은 아직 밖으로 나가지 않습니다.','반출할 파일을 신청하고 수신함에 올립니다.'),
+ S6=S('모델 가중치 차단',56,'모델 가중치 파일은 형식 식별로 차단합니다.','내용에 개인정보가 없어도 파일 형식이 모델 가중치이면 반출 대상에서 제외합니다.','학습된 모델 파일을 반출하려 합니다.','warn');
+const ST={sens:[S1,S2,
+ S('민감정보 검사',26,'검사 엔진이 문서에서 전화번호 2건을 찾았습니다.','종류·건수·위치(3쪽, 7쪽)만 돌려줍니다. 찾은 값 자체는 응답에도 로그에도 남기지 않습니다.','검사 엔진이 문서를 쪽 단위로 훑습니다.','hold'),
+ S('보류·재검사',36,'보류하고, 마스킹한 문서를 다시 검사합니다.','기관에 보류 사유를 알립니다. 해당 부분을 가린 문서를 다시 신청하면 처음부터 다시 검사합니다.','보류된 문서를 고쳐 다시 신청합니다.','hold'),
+ S('승인·반출',46,'검사를 통과한 문서를 관리자가 승인해 반출합니다.','판정과 승인자를 함께 기록합니다. 나중에 승인·차단 사실을 부인할 수 없습니다.','승인된 문서만 시범환경 밖으로 나갑니다.','ok'),S6,
+ S('기록·이벤트',64,'반출 판정과 승인 이력을 감사로그와 이벤트로 남깁니다.','직접 반출 차단 3건, 보류 1건, 승인 반출 1건, 차단 1건. 원본 문서와 모델 가중치는 나가지 않았습니다.','모든 판정이 해시 체인으로 기록됩니다.','ok')],
+clean:[S1,S2,
+ S('민감정보 검사',26,'검사 엔진이 문서에서 민감정보를 찾지 못했습니다.','룰과 모델 판정을 모두 통과했습니다. 판정 엔진의 룰·모델 버전이 함께 기록됩니다.','검사 엔진이 문서를 쪽 단위로 훑습니다.','ok'),
+ S('승인 대기',36,'검사를 통과해도 승인 절차를 거칩니다.','검사 통과와 승인은 별개입니다. 관리자가 반출 사유와 판정을 확인합니다.','관리자가 반출 사유와 판정을 확인합니다.'),
+ S('승인·반출',46,'관리자가 승인해 문서를 반출합니다.','판정과 승인자를 함께 기록합니다. 나중에 승인·차단 사실을 부인할 수 없습니다.','승인된 문서만 시범환경 밖으로 나갑니다.','ok'),S6,
+ S('기록·이벤트',64,'반출 판정과 승인 이력을 감사로그와 이벤트로 남깁니다.','직접 반출 차단 3건, 승인 반출 1건, 차단 1건. 모델 가중치는 나가지 않았습니다.','모든 판정이 해시 체인으로 기록됩니다.','ok')]};
+const evs=m=>{const s=SN(m),L=[
+ {t:2.6,kind:'block',tag:'차단',text:'<b>USB 저장장치</b>로 복사 시도 · 기본 차단'},{t:4.8,kind:'block',tag:'차단',text:'<b>클립보드</b>로 복사 시도 · 기본 차단'},{t:7,kind:'block',tag:'차단',text:'<b>네트워크 드라이브</b>로 복사 시도 · 기본 차단'},
+ {t:11.5,kind:'info',tag:'신청',text:'<b>tr-0345</b> model-report.pdf 반출 신청'},{t:16,kind:'info',tag:'검사',text:'I-02 민감정보 검사 시작 · 수신함의 파일'}];
+ if(s)L.push({t:24,kind:'hold',tag:'보류',text:'<b>personal.phone 2건</b> · 3쪽 · 7쪽 · 값은 미기록'},{t:29,kind:'info',tag:'재신청',text:'<b>tr-0346</b> 마스킹본 재신청 · 재검사'},{t:34.5,kind:'pass',tag:'통과',text:'재검사 통과 · 탐지 없음'});
+ else L.push({t:24,kind:'pass',tag:'통과',text:'검사 통과 · 탐지 없음 · rules r-12 · model m-3'});
+ L.push({t:39.5,kind:'pass',tag:'승인',text:'관리자 승인 · 판정과 승인자 기록'},{t:43.5,kind:'pass',tag:'반출',text:'<b>model-report.pdf</b> 반출 완료'},
+ {t:49,kind:'info',tag:'신청',text:'<b>'+(s?'tr-0347':'tr-0346')+'</b> bearing-anomaly-v3.pt 반출 신청'},{t:53.5,kind:'block',tag:'차단',text:'<b>model.weights</b> · 모델 가중치 반출 차단'},
+ {t:57,kind:'info',tag:'기록',text:'반입·반출 기록(D-204) · 감사로그 해시 연결'},{t:59.5,kind:'info',tag:'발행',text:'반출 판정 이벤트 · <code>jbnu/v1/security/evdi/transfer</code>'});return L};
+const chn=m=>SN(m)?[{t:7,seq:18260,label:'transfer.denied',kind:'block'},{t:24,seq:18261,label:'transfer.held',kind:'hold'},{t:43.5,seq:18262,label:'transfer.completed',kind:'pass'},{t:53.5,seq:18263,label:'transfer.denied',kind:'block'}]:[{t:7,seq:18260,label:'transfer.denied',kind:'block'},{t:43.5,seq:18261,label:'transfer.completed',kind:'pass'},{t:53.5,seq:18262,label:'transfer.denied',kind:'block'}];
+const aps=m=>{const s=SN(m),idW=s?'tr-0347':'tr-0346',idD=s?'tr-0346':'tr-0345',L=[
+ {t:0,title:'직접 반출 경로 · 기본 차단',code:'# 접근용 VM의 직접 반출 경로\nUSB 저장장치        차단\n클립보드            차단\n네트워크 드라이브    차단\n파일 반입           허용\n# 현재: Dstation 접근 제어 (임시 통제 · 제안)\n# 반출은 신청 → 검사 → 승인 경로만 [설계]'},
+ {t:8.5,title:'E-04 반출 신청',code:'POST /api/v1/transfers\n{ "direction": "export",\n  "files": [{ "name": "model-report.pdf",\n      "size_bytes": 482113,\n      "hash": "sha256:<파일 해시>" }],\n  "reason": "월간 결과 보고" }\n← { "transfer_id": "tr-0345",\n    "status": "waiting_upload",\n    "inbox_path": "/inbox/export/tr-0345/" }'},
+ {t:16,title:'I-02 민감정보 검사',code:'POST /internal/v1/inspect/sensitive\n{ "transfer_id": "tr-0345", "domain": "domain-1",\n  "subject": "<사용자 식별자>",\n  "file": { "name": "model-report.pdf",\n    "content_ref": "/inbox/export/tr-0345/…",\n    "size_bytes": 482113,\n    "hash": "sha256:<파일 해시>" } }'}];
+ if(s)L.push({t:24,title:'I-02 응답 · 보류',code:'← 응답 (I-02 민감정보 검사)\n{ "verdict": "hold",\n  "findings": [{ "type": "personal.phone",\n      "count": 2,\n      "locations": [{"page": 3}, {"page": 7}] }],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 840 }\n# 탐지된 값 자체는 응답·로그에 넣지 않습니다'},
+  {t:27,title:'E-04 조회 · 보류',code:'GET /api/v1/transfers/tr-0345\n{ "transfer_id": "tr-0345", "direction": "export",\n  "status": "held",\n  "files": [{ "name": "model-report.pdf",\n      "verdict": "hold",\n      "findings": [{"type": "personal.phone",\n                    "count": 2}] }] }'},
+  {t:34.5,title:'I-02 응답 · 재검사 통과',code:'← 응답 (I-02 · 마스킹본 재검사)\n{ "verdict": "pass", "findings": [],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 790 }\n# 통과: 승인 절차로 넘깁니다\n# 재신청 흐름은 시연용 가정'});
+ else L.push({t:24,title:'I-02 응답 · 통과',code:'← 응답 (I-02 민감정보 검사)\n{ "verdict": "pass", "findings": [],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 820 }\n# 통과: 승인 절차로 넘깁니다\n# 검사 통과와 승인은 별개의 단계'});
+ L.push({t:39.5,title:'E-04 조회 · 승인·완료',code:'GET /api/v1/transfers/'+idD+'\n{ "transfer_id": "'+idD+'", "direction": "export",\n  "status": "completed",\n  "files": [{ "name": "model-report.pdf",\n      "verdict": "pass", "findings": [] }] }\n# 승인: 판정과 승인자를 함께 기록 (D-204)\n# approver_did '+AD},
+  {t:53.5,title:'I-02 응답 · 모델 가중치',code:'← 응답 (I-02 민감정보 검사)\n{ "verdict": "block",\n  "findings": [{"type": "model.weights", "count": 1}],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 120 }\nGET /api/v1/transfers/'+idW+'\n{ "status": "blocked" }\n# 차단: 파일 형식 식별 — 모델 가중치'},
+  {t:57,title:'I-07 감사로그 · IF-302 이벤트',code:'POST /internal/v1/audit\n{ "source": "transfer", "domain": "domain-1",\n  "event_type": "transfer.denied",\n  "result": "denied", "measure": "P-M01" }\n← { "seq": 18263, "hash": "sha256:…",\n    "prev_hash": "sha256:…" }\nMQTT jbnu/v1/security/evdi/transfer\n{ "event_type": "transfer.denied" }'});return L};
+const hi=(id,c,w)=>{const e=$(id);e.style.stroke=c||'';e.style.strokeWidth=c?(w||2.6):''};
+const VC={pass:'#0b7352',hold:'#96640a',block:'#b12b19'},VB=v=>VC[v]?'<b class="badge '+v+'">'+v+'</b>':v;
+function render(t,c){const m=c.mode,s=SN(m),q=cur(t,s),tPass=s?34.5:24,idW=s?'tr-0347':'tr-0346';
+ // 이동하는 파일
+ const sg=SEG.find(a=>t>=a[0]&&t<a[1]+.25),tk=$('tok');op(tk,sg?1:0);
+ if(sg){const[x,y]=along(sg[2],ease(seg(t,sg[0],sg[1])));setT(tk,x,y);attr($('tokP'),'fill',sg[3]==='w'?'#c9a6ff':t<8?'#ff9d91':'#56d4ea');txt('tokT',sg[3]==='w'?'.pt':t<8?'복사 시도':s&&t>=36?'마스킹본':'report.pdf')}
+ [2.6,4.8,7].forEach((a,i)=>{const on=t>=a;op($('cx'+i),on?1:0);hi('ch'+i,on?(t<a+1.4?'#ff6b5c':'#7a2f2a'):'',2.2);txt('cs'+i,on?'차단됨':'기본 차단');attr($('cs'+i),'fill',on?'#ffb3a9':'#93a8c6')});
+ // 파일 행
+ const f0=t<8.5?' ':t<24?'반출 신청 · 검사 중':s&&t<29?'보류 · 3쪽 · 7쪽':s&&t<34.5?'마스킹 후 재신청':t<39.5?'검사 통과 · 승인 대기':t<43.5?'승인':'반출 완료';
+ txt('fs0',f0);attr($('fs0'),'fill',t>=39.5?'#7ff0c4':s&&between(t,24,34.5)?'#ffd684':'#9fe3f0');hi('fr0',between(t,8.5,43.5)?(s&&between(t,24,34.5)?'#ffc35e':'#56d4ea'):t>=43.5?'#2f8f6f':'',2);
+ const f1=t<46.5?' ':t<53.5?'반출 신청 · 검사 중':'차단 · 모델 가중치';txt('fs1',f1);attr($('fs1'),'fill',t>=53.5?'#ffb3a9':'#9fe3f0');hi('fr1',t>=53.5?'#ff6b5c':t>=46.5?'#56d4ea':'',2);
+ // 접수·수신함
+ hi('bRq',between(t,9,11.5)||between(t,47,49)?'#ffc35e':between(t,11.5,12.6)||between(t,49,49.4)?'#3fe0a8':'');
+ txt('rqS',t<9?' ':t<11.5?'신청 접수 중…':t<29||!s&&t<47?'tr-0345 · 접수':t<47?'tr-0346 · 재신청 접수':t<49?'신청 접수 중…':idW+' · 접수');
+ const cid=t<11.5?'—':t<29||!s&&t<49?'tr-0345':t<49?'tr-0346':idW;txt('inP','/inbox/export/'+cid+'/');
+ const inS=t<11.5?' ':t<14?'waiting_upload':t<46.5?q.st:t<49?' ':q.st;txt('inS',/[가-힣]/.test(inS)?(t<39.5&&t>=tPass?'inspecting → 승인 대기':' '):inS);
+ attr($('inS'),'fill',q.st==='held'?'#ffd684':q.st==='blocked'?'#ff9d91':q.st==='completed'||q.st==='approved'?'#7ff0c4':'#9fe3f0');
+ hi('bIn',between(t,14,16)||between(t,50.2,51)?'#56d4ea':q.st==='held'?'#ffc35e':q.st==='blocked'?'#ff6b5c':'',2);
+ // 검사 엔진
+ const b1=lerp(466,856,seg(t,16.5,23.5)),sc1=between(t,16.5,23.5),sc2=s&&between(t,31,34),b2=lerp(466,856,seg(t,31,34)),docOn=between(t,16,46),wtOn=t>=51;
+ const bm=$('beam');op(bm,sc1||sc2?1:0);if(sc1||sc2)attr(bm,'transform','translate('+(sc1?b1:b2).toFixed(1)+' 0)');
+ let h='';if(docOn){for(let i=0;i<9;i++){const x=472+i*43,sens=s&&(i===2||i===6),p1=t>=16.5&&b1>=x+17,p2=sc2?b2>=x+17:t>=34,fl=sens&&p1&&t<30,mk=sens&&t>=30,ok=mk?p2:p1&&!fl;
+   h+='<rect x="'+x+'" y="172" width="34" height="46" rx="3" fill="#dfe8f1" stroke="'+(fl?'#ffb547':ok?'#3fe0a8':'#56628a')+'" stroke-width="'+(fl?3:ok?2.2:1.2)+'"/><path d="M'+(x+5)+' 181h24M'+(x+5)+' 188h24M'+(x+5)+' 202h24M'+(x+5)+' 209h16" stroke="#8a9cb0" stroke-width="1.6"/>'+
+    (fl?'<rect x="'+(x+4)+'" y="192" width="26" height="6" fill="#ffb547"/><circle cx="'+(x+30)+'" cy="172" r="8" fill="#ffb547"/><text x="'+(x+30)+'" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#3a2a05">!</text>':mk?'<rect x="'+(x+4)+'" y="192" width="26" height="6" fill="#16223a"/>':'<path d="M'+(x+5)+' 195h20" stroke="#8a9cb0" stroke-width="1.6"/>')+
+    '<text x="'+(x+17)+'" y="232" text-anchor="middle" font-size="10.5" fill="'+(fl?'#ffd684':'#7e96ba')+'">'+(i+1)+'쪽</text>'}}
+ else if(wtOn){const pr=seg(t,51,53.5),blk=t>=53.5;for(let i=0;i<36;i++){const x=472+(i%18)*20,y=174+Math.floor(i/18)*22,on=i/36<pr;h+='<rect x="'+x+'" y="'+y+'" width="16" height="18" rx="2" fill="'+(blk?'#ff6b5c':on?'#c9a6ff':'#2b3b5c')+'" opacity="'+(.35+.65*Math.abs(Math.sin(i*1.7))).toFixed(2)+'"/>'}
+   h+='<text x="470" y="232" font-size="11.5" fill="'+(blk?'#ffb3a9':'#c9b8ee')+'">bearing-anomaly-v3.pt · 파일 형식 식별'+(blk?' → 모델 가중치':' 중…')+'</text>'}
+ else h='<text x="662" y="200" text-anchor="middle" class="s" style="fill:#5d7398">검사할 파일을 기다리는 중</text>';
+ html('pages',h);
+ const scS=t<16?'검사 대기':t<24?'검사 중…':s&&t<31?'verdict hold · personal.phone × 2 · 3쪽 · 7쪽':s&&t<34.5?'마스킹본 재검사 중…':t<46?'verdict pass · 탐지 없음':t<51?'검사 대기':t<53.5?'형식 식별 중…':'verdict block · model.weights';
+ txt('scS',scS);attr($('scS'),'fill',/hold/.test(scS)?'#ffd684':/pass/.test(scS)?'#7ff0c4':/block/.test(scS)?'#ff9d91':/중…/.test(scS)?'#9fe3f0':'#93a8c6');
+ txt('scE',t>=53.5?'engine rules r-12 · model m-3 · 120 ms':t>=tPass&&t<46?'engine rules r-12 · model m-3 · '+(s?790:820)+' ms':s&&between(t,24,31)?'engine rules r-12 · model m-3 · 840 ms · 값은 남기지 않음':' ');
+ hi('bSc',sc1||sc2||between(t,51,53.5)?'#56d4ea':/hold/.test(scS)?'#ffc35e':/block/.test(scS)?'#ff6b5c':/pass/.test(scS)?'#3fe0a8':'',2.2);
+ // 승인
+ const ai=q.st==='held'?1:q.st==='approved'||q.st==='completed'?2:q.st==='blocked'?3:q.st==='승인 대기'?0:-1;
+ APL.forEach((_,i)=>{const on=i===ai;attr($('ap'+i),'fill',on?APC[i]:'#16294a');attr($('ap'+i),'stroke',on?APC[i]:'#2e4674');attr($('at'+i),'fill',on?'#0d172d':'#7e96ba')});
+ hi('bAp',ai<0?'':APC[ai],2.2);
+ const out=between(t,40,43.8);op($('fOut'),out?1:0);if(out)attr($('fOut'),'stroke-dashoffset',(-t*40).toFixed(1));
+ // 밖
+ const done=t>=43.5;txt('kOut',done?1:0);op($('outF'),done?1:0);txt('outS',s?'마스킹본 · tr-0346 · 승인 후 반출':'tr-0345 · 승인 후 반출');hi('bOut',done?(t<45.5?'#3fe0a8':'#2f8f6f'):'',2.2);
+ const nd=(t>=2.6)+(t>=4.8)+(t>=7),NR=[[nd>0,'#ff6b5c','USB · 클립보드 · 드라이브','직접 반출 '+nd+'건 · 기본 차단']];
+ if(s)NR.push([t>=24,'#ffc35e','model-report.pdf 원본',t>=29?'보류 → 마스킹본으로 다시 신청':'보류 · 전화번호 2건 (3쪽 · 7쪽)']);
+ NR.push([t>=53.5,'#ff6b5c','bearing-anomaly-v3.pt','차단 · model.weights (모델 가중치)']);
+ html('noRows',NR.map(([on,col,a,b],i)=>{const y=276+i*52;return'<g opacity="'+(on?1:.28)+'"><rect x="930" y="'+y+'" width="316" height="44" rx="7" fill="#16294a" stroke="'+(on?col:'#2e4674')+'" stroke-width="1.4"/><rect x="930" y="'+y+'" width="5" height="44" rx="2" fill="'+(on?col:'#3a4d70')+'"/><text x="946" y="'+(y+19)+'" font-size="13.5" font-weight="750" fill="#e6eefb">'+a+'</text><text x="946" y="'+(y+36)+'" font-size="12" fill="'+(on?'#c4d3ea':'#7e96ba')+'">'+(on?b:'아직 시도 없음')+'</text></g>'}).join(''));
+ chain($('chain'),chn(m),t,196,464,150,18);
+ const pub=t>=59.5;attr($('unsDot'),'fill',pub?'#3fe0a8':'#3a4d70');attr($('unsDot'),'r',pub?6+2*Math.abs(Math.sin(t*4)):6);
+ // 카드
+ txt('eId',q.id);txt('eFile',q.file);txt('eVer',q.v);$('eVer').style.color=VC[q.v]||'';txt('eFind',q.f);txt('eAp',q.a);txt('eSt',q.st);
+ const tb=$('tBadge');tb.className='badge '+q.b[0];tb.textContent=q.b[1];
+ // 표
+ const R=[];
+ if(t>=11.5)R.push(['tr-0345','model-report.pdf',t<24?'검사 중':s?'hold':'pass',t<24?'—':s?'personal.phone × 2':'없음',t<14?'waiting_upload':t<24?'inspecting':s?'held':t<39.5?'inspecting':t<43.5?'approved':'completed']);
+ if(s&&t>=29)R.push(['tr-0346','model-report.pdf · 마스킹본',t<34.5?'재검사 중':'pass',t<34.5?'—':'없음',t<39.5?'inspecting':t<43.5?'approved':'completed']);
+ if(t>=49)R.push([idW,'bearing-anomaly-v3.pt',t<53.5?'검사 중':'block',t<53.5?'—':'model.weights × 1',t<53.5?'inspecting':'blocked']);
+ const SK={completed:'pass',approved:'pass',held:'hold',blocked:'block'};
+ html('tb',R.length?R.map(r=>'<tr><td class="mono"><b>'+r[0]+'</b></td><td class="l">'+r[1]+'</td><td>'+VB(r[2])+'</td><td class="mono">'+r[3]+'</td><td><b class="badge '+(SK[r[4]]||'info')+'">'+r[4]+'</b></td></tr>').join(''):'<tr><td colspan="5" style="color:#8a97ab;text-align:center">아직 접수된 반출 신청이 없습니다. 직접 반출 시도는 신청으로 집계하지 않습니다.</td></tr>');
+ // 기록
+ const rc=(id,v,on)=>{const e=$(id);e.className=on?'':'dim';if(e.textContent!==v)e.textContent=v};
+ rc('r0',t>=53.5?(s?'hold → pass(재신청) · block':'pass · block'):t>=tPass?(s?'hold → pass (재신청)':'pass'):s&&t>=24?'hold':'—',t>=24);
+ rc('r1',t>=53.5?(s?'personal.phone × 2 (3쪽·7쪽) · model.weights × 1':'model.weights × 1'):s&&t>=24?'personal.phone × 2 · 3쪽 · 7쪽':t>=24?'없음':'—',t>=24);
+ rc('r2',t>=24?'rules r-12 · model m-3':'—',t>=24);rc('r3',t>=39.5?AD:'—',t>=39.5);
+}
+createSim({duration:64,modes:[['sens','민감정보가 섞인 문서 시나리오'],['clean','민감정보가 없는 문서 시나리오']],stages:m=>ST[m],events:evs,apis:aps,render,doneTitle:'시연 완료 · 반출 이력 저장',
+ state:(t,m)=>({status:cur(t,SN(m)).st,exported:t>=43.5?1:0,direct_blocked:(t>=2.6)+(t>=4.8)+(t>=7)})});

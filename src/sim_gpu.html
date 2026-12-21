@@ -1,0 +1,228 @@
+@@meta
+{"title":"틸론 · GPU 자원 격리 시뮬레이터","h1":"GPU 한도 적용 · Node Agent 판정 · 수요 예측 재배분","sub":"컨테이너 안에서 한도를 적용하고, 호스트의 Node Agent가 실측값으로 우회를 가려내며, 예측에 따라 한도를 다시 나눕니다.","sceneTitle":"도메인별 GPU Pod → GPU 노드(Node Agent) → 배분·예측","foot":"<b>시연 범위</b> GPU 한도 적용은 [PoC], Node Agent·Orchestrator·수요 예측은 [설계] 단계입니다. 9,110MiB·허용 오차 300MiB·연속 3회·2.14초·0.48초는 설계서의 예시·초안값과 선행 연구 측정값이고, VRAM 24,576MiB와 도메인 2·3의 값은 시연용입니다. 시간축은 설명을 위해 늘렸습니다."}
+@@style
+.sm{display:flex;align-items:center;gap:6px;padding:2px 16px 0}
+.sm i{font-style:normal;color:#a3b0c4;font-size:13px}
+.pill{flex:1;text-align:center;border:1.5px solid #dfe6f0;border-radius:8px;padding:6px 4px;font-size:14px;font-weight:700;color:#8391a8;background:#fafcff;line-height:1.25}
+.pill small{display:block;font-weight:500;font-size:11.5px;color:#9aa6b9}
+.pill.on{border-color:var(--blue);background:#eef3ff;color:#1c3fc4}.pill.on small{color:#5571cf}
+.pill.on.warn{border-color:#e39a17;background:#fff7e6;color:#96640a}.pill.on.warn small{color:#b08532}
+.pill.on.bad{border-color:#f0503f;background:#fff1ee;color:#b9321f}.pill.on.bad small{color:#c96a5c}
+.pill.done{border-color:#a9e2cf;background:#f4fcf9;color:#0b7352}.pill.done small{color:#4d9a82}
+.pill.off{opacity:.45;border-style:dashed}
+.pl{padding:7px 16px 2px;font-size:12.5px;color:#71809a;display:flex;justify-content:space-between}
+.pl b{color:#40516d}
+@@scene
+<!-- Pod -->
+<rect class="zone" x="14" y="14" width="486" height="438" rx="12"/>
+<text class="zt" x="30" y="38">도메인별 GPU Pod</text><text class="s" x="170" y="38">컨테이너 안 한도 적용 · CUDA 호출 가로채기</text><g data-chip="PoC" transform="translate(432 24)"/>
+<g id="rows"></g>
+<g id="idle"><rect x="30" y="382" width="454" height="58" rx="9" fill="none" stroke="#2e4674" stroke-width="1.4" stroke-dasharray="5 5"/><text class="s" x="46" y="406">승인 정책 · Pod 생성 단계에서 거부</text><text class="s" x="46" y="426" style="fill:#7e96ba">한도 미선언 · 특권 · 호스트 경로 연결 · 격리 표식 네임스페이스</text></g>
+<g id="ghost" opacity="0"><rect x="30" y="382" width="454" height="58" rx="9" fill="#2a1a1f" stroke="#ff6b5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="46" y="406" font-size="14" font-weight="800" fill="#ffb3a9" id="ghT">새 Pod 요청 · 한도 미선언</text><text x="46" y="427" class="m" style="fill:#ff9d91" id="ghS">gpu.memory_mib 없음</text>
+<g id="ghX" opacity="0"><rect x="330" y="394" width="140" height="34" rx="6" fill="#ff6b5c"/><text x="400" y="416" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff" id="ghR">400 생성 거부</text></g></g>
+<!-- GPU 노드 -->
+<rect class="zone" x="516" y="14" width="384" height="438" rx="12" style="fill:#12203f"/>
+<text class="zt" x="532" y="38">GPU 노드 · gpu-node-1 (호스트)</text>
+<g filter="url(#sh)"><rect x="532" y="50" width="352" height="96" rx="9" fill="#1b2d50" stroke="#3a5a94" stroke-width="1.5"/>
+<circle cx="560" cy="80" r="15" fill="#0c1829" stroke="#56d4ea" stroke-width="2"/><g id="fan"><path d="M560 68v24M548 80h24M551.5 71.5l17 17M568.5 71.5l-17 17" stroke="#56d4ea" stroke-width="2.4" stroke-linecap="round"/></g>
+<text class="t" x="584" y="76">GPU 0 · VRAM 24,576 MiB</text><text class="s" x="584" y="93">선언 한도 기준 배분 · 빗금은 반환·여유</text>
+<rect x="544" y="106" width="328" height="28" rx="4" fill="#0c1829" stroke="#2e4674"/><g id="strip"></g></g>
+<rect id="bNa" class="nb" x="532" y="162" width="352" height="278" rx="10" style="fill:#13233f"/>
+<text class="t" x="546" y="186">Node Agent</text><text class="s" x="630" y="186">DaemonSet · 관리용 네임스페이스</text><g data-chip="설계" transform="translate(832 170)"/>
+<rect x="546" y="198" width="160" height="26" rx="5" fill="#16294a" stroke="#56d4ea"/><text x="626" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="#9fe3f0">실측 NVML · /proc · cgroup</text>
+<rect x="716" y="198" width="154" height="26" rx="5" fill="#16294a" stroke="#9db8ff"/><text x="793" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="#b9ccff">선언 K8s Pod 한도</text>
+<g id="mods"></g>
+<rect x="546" y="346" width="324" height="80" rx="8" fill="#0d172d" stroke="#2e4674"/>
+<text class="s" x="558" y="366">판정 규칙 · 주기 1초</text><text id="fx" x="558" y="391" font-size="16" font-weight="800" fill="#e6eefb" style="font-variant-numeric:tabular-nums">실측 0 ≤ 한도 8,192 + 허용 오차 300</text>
+<text class="s" x="558" y="414">연속 초과</text><g id="cdots"></g><text id="cst" x="692" y="414" font-size="12.5" font-weight="800" fill="#7ff0c4">정상</text>
+<!-- 관리 -->
+<rect class="zone" x="916" y="14" width="360" height="438" rx="12"/>
+<text class="zt" x="932" y="38">eVDI 관리 · Internal AI</text>
+<rect id="bOr" class="nb" x="932" y="50" width="328" height="74" rx="9"/><text class="t" x="946" y="75">Orchestrator · 승인 정책</text><text class="s" x="946" y="95">GPU 배분 · 한도 없는 Pod 생성 거부</text><text id="orS" x="946" y="114" font-size="12.5" font-weight="700" fill="#ffd684"> </text><g data-chip="설계" transform="translate(1208 56)"/>
+<path class="wire" d="M1096 124V160"/><text class="m" x="1104" y="147">I-05 예측 전달</text><path id="fF" class="flow" d="M1096 160V124" opacity="0"/>
+<rect id="bIa" class="nb" x="932" y="160" width="328" height="170" rx="9"/><text class="t" x="946" y="185">Internal AI · 자원 수요 예측</text><text class="s" x="946" y="204">1시간·24시간 뒤 예측 · 1시간 주기 · 권고</text><g data-chip="설계" transform="translate(1208 166)"/>
+<rect x="946" y="214" width="300" height="104" rx="6" fill="#0d172d" stroke="#2e4674"/>
+<path d="M958 304H1236" stroke="#2c436e"/><text class="m" x="958" y="230" id="fcT">도메인 2 · GPU 메모리 예측</text><path id="fcBand" fill="#56d4ea" opacity="0"/><path id="fcLine" fill="none" stroke="#7ff0c4" stroke-width="2.4" opacity="0"/><path id="fcLim" stroke="#ffd684" stroke-width="1.6" stroke-dasharray="5 4" opacity="0"/><text id="fcN" x="1236" y="254" text-anchor="end" font-size="11.5" font-weight="700" fill="#ffd684" opacity="0">권고 한도 6,144</text>
+<rect class="nb" x="932" y="346" width="328" height="94" rx="9"/><text class="t" x="946" y="370">조치 단계</text><text class="m" x="1246" y="370" text-anchor="end" id="modeT">mode: enforce</text><g id="ladder"></g>
+<path class="wire" d="M884 300H932"/><text class="m" x="889" y="292">I-03</text><path id="fM" class="flow" d="M884 300H932" opacity="0"/>
+<path class="wire" d="M932 87H908V318H884"/><text class="m" x="889" y="336">I-04</text><path id="fK" class="flow warn" d="M932 87H908V318H884" opacity="0"/>
+<path class="wire" d="M500 96H532M500 206H516M500 316H516"/>
+<!-- 감사로그 -->
+<text class="zt" x="30" y="480">감사로그 · 해시 체인</text><text class="s" x="30" y="498">I-07 · 추가만 가능</text>
+<g id="chain"></g>
+<rect class="nb" x="930" y="462" width="330" height="40" rx="8"/><circle id="unsDot" cx="950" cy="482" r="6" fill="#3a4d70"/><text class="t" x="966" y="478" font-size="13">UNS/MQTT 보안 이벤트</text><text class="m" x="966" y="494">jbnu/v1/security/evdi/gpu</text>
+@@entity
+<div class="chead"><span>판정 대상 Pod</span><b class="badge" id="pBadge">대기</b></div>
+<dl class="kv">
+<dt>워크로드</dt><dd class="mono">wl-0012 · domain-1 · train-a</dd>
+<dt>선언 한도</dt><dd id="eLim"></dd>
+<dt>실측 사용량</dt><dd id="eUse"></dd>
+<dt>판정 기준</dt><dd>한도 + 허용 오차 300 = <b>8,492 MiB</b></dd>
+<dt>연속 초과</dt><dd id="eCnt"></dd>
+<dt>동작 방식</dt><dd id="eMode" class="mono"></dd>
+</dl>
+@@lower
+<section class="card"><div class="chead"><span>wl-0012 실측 사용량과 선언 한도</span><em>호스트 실측(NVML) 기준 · MiB</em></div>
+<svg viewBox="0 0 626 172" style="display:block;width:100%;height:172px">
+<rect x="52" y="10" width="556" height="19" fill="#fdeceb"/><path d="M52 10V136H608" fill="none" stroke="#c9d3e2"/>
+<path d="M52 32.8H608" stroke="#1f4bff" stroke-dasharray="6 4"/><path d="M52 29H608" stroke="#d4574a" stroke-dasharray="2 3"/>
+<text x="46" y="140" text-anchor="end" font-size="11" fill="#7b889b">0</text><text x="46" y="77" text-anchor="end" font-size="11" fill="#7b889b">5,000</text><text x="46" y="37" text-anchor="end" font-size="11" fill="#1c3fc4">8,192</text><text x="46" y="15" text-anchor="end" font-size="11" fill="#7b889b">10,000</text>
+<text x="604" y="46" text-anchor="end" font-size="11.5" fill="#1c3fc4" font-weight="700">선언 한도 8,192</text><text x="604" y="23" text-anchor="end" font-size="11.5" fill="#b9321f" font-weight="700">판정선 8,492 (한도 + 허용 오차)</text>
+<g id="cmark"></g><path id="cline" fill="none" stroke="#12a374" stroke-width="2.6" stroke-linejoin="round"/><path id="cover" fill="none" stroke="#f0503f" stroke-width="3" stroke-linejoin="round"/><circle id="cdot" r="5" fill="#12a374" stroke="#fff" stroke-width="2"/>
+<text x="52" y="154" font-size="11" fill="#7b889b">시작</text><text x="608" y="154" text-anchor="end" font-size="11" fill="#7b889b">시연 종료</text><text id="cval" x="330" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#33435e"></text></svg></section>
+<section class="card"><div class="chead"><span>Pod 판정 상태와 조치 단계</span><em>Node Agent 설계서 6.6 · 7.2</em></div>
+<div class="pl"><span>판정 상태</span><b>허용 오차 300MiB · 연속 3회 · 탐지 지연 약 3초</b></div>
+<div class="sm"><div class="pill" id="s0">정상<small>한도 + 오차 이내</small></div><i>→</i><div class="pill" id="s1">초과 관찰<small>연속 횟수 미달</small></div><i>→</i><div class="pill" id="s2">위반<small>이벤트 발생</small></div><i>→</i><div class="pill" id="s3">격리<small>표식 · 축출</small></div></div>
+<div class="pl"><span>조치 단계</span><b id="aNote">격리를 축출보다 먼저 — 재생성을 막기 위해</b></div>
+<div class="sm"><div class="pill" id="a0">① 기록<small>두 방식 모두</small></div><i>→</i><div class="pill" id="a1">② 통지<small>두 방식 모두</small></div><i>→</i><div class="pill" id="a2">③ 격리<small>조치 방식</small></div><i>→</i><div class="pill" id="a3">④ 축출<small>조치 방식</small></div></div></section>
+@@modal
+<h2>설계 근거와 시연 범위 — GPU 자원 격리</h2>
+<h3>설계서에 정한 내용</h3>
+<ul><li>GPU Pod 요청에는 gpu.memory_mib가 필수이며, 한도를 적지 않은 요청은 400으로 거부합니다 (API 설계서 E-03, REQ-VDI-207)</li>
+<li>한도를 넘는 할당은 컨테이너 안에서 거부합니다 [PoC] (REQ-VDI-208). 다만 선적재 설정 해제나 공유 상태 파일 변조로 우회할 수 있어, 호스트에서 실측값을 선언 한도와 대조합니다 (Node Agent 설계서 4장)</li>
+<li>판정: 실측 사용량 &gt; 선언 한도 + 허용 오차(300MiB)가 연속 3회(주기 1초)이면 위반. 조치는 기록 → 통지 → 격리 → 축출이며 격리를 먼저 합니다. 운영 초기에는 모든 도메인을 기록 방식(record)으로 둡니다</li>
+<li>Internal AI의 수요 예측(I-05)을 받아 Orchestrator가 실행 중 한도를 조정합니다(I-04 set_gpu_memory_limit, REQ-VDI-211)</li></ul>
+<h3>시연에서 가정한 내용</h3>
+<ul><li>evt-004410(한도 8,192 · 실측 9,110), cmd-0091(8,192 → 6,144)은 설계서의 예시 값입니다. 축출 2.14초와 한도 변경 0.48초는 선행 연구의 측정값입니다.</li>
+<li>GPU 총량 24,576MiB, 도메인 2·3의 워크로드와 사용량, 예측 곡선은 시연용 값입니다. 설계서의 한도 변경 예시는 wl-0012가 대상이지만 시연에서는 도메인 2의 워크로드에 적용했습니다.</li>
+<li>Node Agent와 수요 예측은 [설계] 단계이며 시험(TC-205·206·212)은 보류·미시험 상태입니다. 화면의 시간 간격은 설명을 위해 늘린 것입니다.</li></ul>
+@@script
+const PODS=[{id:'wl-0012',dom:'도메인 1 · A사',job:'베어링 이상 탐지 모델 학습',lim:8192,y:50},{id:'wl-0020',dom:'도메인 2 · B사',job:'외관 검사 모델 학습',lim:8192,y:160},{id:'wl-0031',dom:'도메인 3 · C사',job:'공정 이상 추론',lim:6144,y:270}];
+const GX=46,GW=418,GM=10240,gx=v=>GX+v/GM*GW;
+$('rows').innerHTML=PODS.map((p,i)=>'<g id="row'+i+'"><rect id="rb'+i+'" class="nb" x="30" y="'+p.y+'" width="454" height="100" rx="9"/>'+
+ '<text class="t" x="46" y="'+(p.y+24)+'">'+p.id+'</text><text class="s" x="114" y="'+(p.y+24)+'">'+p.dom+' · '+p.job+'</text>'+
+ '<rect id="tg'+i+'" x="370" y="'+(p.y+9)+'" width="100" height="22" rx="5" fill="#0f6b4f"/><text id="tt'+i+'" x="420" y="'+(p.y+24.5)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#7ff0c4">정상</text>'+
+ '<rect x="'+GX+'" y="'+(p.y+40)+'" width="'+GW+'" height="22" rx="4" fill="#0c1829" stroke="#2e4674"/>'+
+ '<rect id="fo'+i+'" x="'+GX+'" y="'+(p.y+41)+'" width="0" height="20" rx="3" fill="#3fe0a8"/><rect id="fv'+i+'" y="'+(p.y+41)+'" width="0" height="20" fill="#ff6b5c"/>'+
+ (i===0?'<rect id="tryR" y="'+(p.y+41)+'" width="0" height="20" fill="none" stroke="#ffc35e" stroke-width="2" stroke-dasharray="4 3" opacity="0"/>':'')+
+ '<g id="lm'+i+'"><path d="M0 '+(p.y+35)+'v32" stroke="#9db8ff" stroke-width="2.4"/><path d="M-5 '+(p.y+35)+'h10l-5 6z" fill="#9db8ff"/></g>'+
+ (i===0?'<path id="tol" d="M'+gx(8492).toFixed(1)+' '+(p.y+37)+'v28" stroke="#ff8a7c" stroke-width="1.6" stroke-dasharray="3 3"/>':'')+
+ '<text id="nu'+i+'" x="46" y="'+(p.y+84)+'" font-size="13.5" font-weight="800" fill="#e6eefb" style="font-variant-numeric:tabular-nums"></text><text id="no'+i+'" x="470" y="'+(p.y+84)+'" text-anchor="end" font-size="12" font-weight="700" fill="#93a8c6"> </text></g>').join('');
+const MOD=['수집기','귀속기','판정기','조치기','전송기','명령 수신기'];
+$('mods').innerHTML=MOD.map((n,i)=>{const x=546+(i%3)*110,y=236+Math.floor(i/3)*52;return'<rect id="md'+i+'" class="nb" x="'+x+'" y="'+y+'" width="104" height="44" rx="7"/><text x="'+(x+52)+'" y="'+(y+27)+'" text-anchor="middle" font-size="13.5" font-weight="750" fill="#e6eefb">'+n+'</text>'+(i%3<2?'<path d="M'+(x+104)+' '+(y+22)+'h6" stroke="#4a6594" stroke-width="2"/>':'')}).join('');
+$('cdots').innerHTML=[0,1,2].map(i=>'<circle id="cd'+i+'" cx="'+(628+i*20)+'" cy="410" r="7" fill="#243758"/>').join('');
+const LD=['기록','통지','격리','축출'];
+$('ladder').innerHTML=LD.map((n,i)=>'<rect id="ld'+i+'" x="'+(946+i*76)+'" y="384" width="68" height="40" rx="7" fill="#16294a" stroke="#2e4674" stroke-width="1.5"/><text id="lt'+i+'" x="'+(980+i*76)+'" y="409" text-anchor="middle" font-size="14" font-weight="800" fill="#7e96ba">'+n+'</text>'+(i<3?'<path d="M'+(1014+i*76)+' 404h8" stroke="#4a6594" stroke-width="2"/>':'')).join('');
+// 사용량 (MiB) — 시각 t에 대해 항상 같은 값
+const E=m=>m==='enforce';
+function uA(t,m){if(t<3)return 0;if(t<8)return lerp(0,1200,seg(t,3,8));if(t<12)return lerp(1200,6120,ease(seg(t,8,12)));if(t<20)return 6120+wob(t,40);
+ if(t<23)return lerp(6120,9110,ease(seg(t,20,23)));if(E(m)&&t>=39)return lerp(9110,0,ease(seg(t,39,41.14)));return 9110+wob(t,22)}
+const uB=t=>5180+wob(t,90,1.3,3.7),uC=t=>4100+wob(t,70,1.9,4.3);
+const limB=t=>lerp(8192,6144,seg(t,52.5,52.98));
+const S=(name,end,title,desc,caption,tone)=>({name,end,title,desc,caption,tone:tone||''});
+const ST={enforce:[
+ S('Pod 생성·한도 선언',8,'GPU 메모리 한도를 선언한 Pod만 만들어집니다.','A사가 8,192MiB 한도로 학습 Pod를 요청합니다. 한도를 적지 않은 요청은 생성 단계에서 거부합니다.','도메인 1이 학습용 GPU Pod를 요청합니다.'),
+ S('한도 안 학습·수집',18,'컨테이너 안에서 한도를 넘는 할당을 거부합니다.','Node Agent는 호스트에서 실측값을 1초마다 읽고 15초마다 Internal AI로 보냅니다. Pod가 스스로 보고하는 값은 쓰지 않습니다.','세 도메인이 각자의 한도 안에서 GPU를 나눠 씁니다.','ok'),
+ S('우회·초과 판정',27,'한도 검사를 우회한 사용을 호스트 실측으로 가려냅니다.','공유 상태 파일을 고치면 컨테이너 안 검사는 속지만 장치의 실측값은 속일 수 없습니다. 연속 3회 초과로 위반을 확정합니다.','도메인 1의 Pod가 한도 검사를 우회해 메모리를 더 잡습니다.','warn'),
+ S('기록·통지',35,'위반 이벤트를 기록하고 Internal AI와 관리자에게 알립니다.','gpu.limit_exceeded 이벤트에 한도·실측·연속 횟수와 앞뒤 1초 단위 값을 붙입니다.','위반 사실을 먼저 남기고 알립니다.','hold'),
+ S('격리·축출',46,'격리 표식을 먼저 붙이고 Pod를 축출해 메모리를 되돌립니다.','격리 표식이 있는 네임스페이스에서는 새 GPU Pod가 만들어지지 않습니다. 다른 도메인의 작업은 영향을 받지 않습니다.','위반한 Pod만 종료하고 같은 Pod의 재생성을 막습니다.','warn'),
+ S('수요 예측·재배분',58,'수요 예측에 맞춰 실행 중인 Pod의 한도를 다시 나눕니다.','Internal AI의 예측을 Orchestrator가 받아 한도를 낮추고, 남는 메모리를 여유로 돌립니다. 작업은 멈추지 않습니다.','남는 한도를 회수해 필요한 곳에 다시 배분합니다.','ok'),
+ S('기록·이벤트',64,'배분·위반·조치 이력을 감사로그와 이벤트로 남깁니다.','위반 1건, 격리·축출 1건, 한도 변경 1건. 다른 도메인의 작업 실패는 없습니다.','모든 조치가 원인 이벤트와 연결되어 기록됩니다.','ok')],
+record:[
+ S('Pod 생성·한도 선언',8,'GPU 메모리 한도를 선언한 Pod만 만들어집니다.','A사가 8,192MiB 한도로 학습 Pod를 요청합니다. 한도를 적지 않은 요청은 생성 단계에서 거부합니다.','도메인 1이 학습용 GPU Pod를 요청합니다.'),
+ S('한도 안 학습·수집',18,'컨테이너 안에서 한도를 넘는 할당을 거부합니다.','Node Agent는 호스트에서 실측값을 1초마다 읽고 15초마다 Internal AI로 보냅니다. Pod가 스스로 보고하는 값은 쓰지 않습니다.','세 도메인이 각자의 한도 안에서 GPU를 나눠 씁니다.','ok'),
+ S('우회·초과 판정',27,'한도 검사를 우회한 사용을 호스트 실측으로 가려냅니다.','판정 규칙은 조치 방식과 같습니다. 연속 3회 초과로 위반을 확정합니다.','도메인 1의 Pod가 한도 검사를 우회해 메모리를 더 잡습니다.','warn'),
+ S('기록·통지',35,'위반 이벤트를 기록하고 Internal AI와 관리자에게 알립니다.','기록 방식에서는 여기까지만 합니다. 이벤트의 result는 recorded입니다.','위반 사실을 먼저 남기고 알립니다.','hold'),
+ S('조치 보류 (기록 방식)',46,'기록 방식에서는 Pod에 손대지 않습니다.','운영 초기에는 오탐이 정상 작업을 멈추지 않게 기록만 합니다. 판정 결과를 검증한 뒤 조치 방식으로 바꿉니다.','격리·축출은 하지 않고 관리자의 확인을 기다립니다.','hold'),
+ S('수요 예측·재배분',58,'수요 예측에 맞춰 실행 중인 Pod의 한도를 다시 나눕니다.','Internal AI의 예측을 Orchestrator가 받아 한도를 낮추고, 남는 메모리를 여유로 돌립니다. 작업은 멈추지 않습니다.','남는 한도를 회수해 필요한 곳에 다시 배분합니다.','ok'),
+ S('기록·이벤트',64,'배분·위반 이력을 감사로그와 이벤트로 남깁니다.','위반 1건(기록만), 한도 변경 1건. 기록을 근거로 조치 방식 전환을 판단합니다.','모든 판정이 기록으로 남습니다.','ok')]};
+const evs=m=>{const e=E(m),L=[
+ {t:3,kind:'pass',tag:'생성',text:'<b>wl-0012</b> 생성 · 한도 8,192 MiB · domain-1'},
+ {t:5.6,kind:'block',tag:'거부',text:'한도 미선언 Pod 요청 · <b>400 INVALID_REQUEST</b>'},
+ {t:14.4,kind:'hold',tag:'거부',text:'한도 초과 할당(9,000 요청) · 컨테이너 안에서 거부'},
+ {t:15,kind:'info',tag:'수집',text:'I-03 자원 측정값 전송 · 6,120 / 8,192 MiB'},
+ {t:19,kind:'hold',tag:'우회',text:'<b>wl-0012</b> 공유 상태 파일 변조 · 한도 검사 우회'},
+ {t:25,kind:'block',tag:'위반',text:'<b>gpu.limit_exceeded</b> · 실측 9,110 &gt; 8,492 · 연속 3회'},
+ {t:28,kind:'info',tag:'기록',text:'evt-004410 감사로그 기록 · result '+(e?'enforced':'recorded')},
+ {t:31,kind:'info',tag:'통지',text:'Internal AI · 관리자 통지'}];
+ if(e)L.push({t:37,kind:'hold',tag:'격리',text:'<b>pod.isolated</b> · Pod·네임스페이스에 격리 표식'},{t:41.2,kind:'block',tag:'축출',text:'<b>pod.evicted</b> · 2.14초 만에 9,110 MiB 반환'},{t:44,kind:'block',tag:'거부',text:'격리 표식 네임스페이스의 재생성 요청 거부'});
+ else L.push({t:37,kind:'hold',tag:'보류',text:'기록 방식 · Pod 유지 · 관리자 확인 대기'});
+ L.push({t:50.5,kind:'info',tag:'예측',text:'I-05 도메인 2 수요 예측 · 권고 한도 6,144 MiB'},{t:53,kind:'pass',tag:'변경',text:'<b>wl-0020</b> 한도 8,192 → 6,144 · 0.48초 · 재시작 없음'},{t:59,kind:'info',tag:'발행',text:'GPU 배분 이벤트 · <code>jbnu/v1/security/evdi/gpu</code>'});return L};
+const chn=m=>E(m)?[{t:28,seq:18250,label:'gpu.limit_exceeded',kind:'block'},{t:37,seq:18251,label:'pod.isolated',kind:'hold'},{t:41.2,seq:18252,label:'pod.evicted',kind:'block'},{t:53,seq:18253,label:'gpu.limit_changed',kind:'info'}]:[{t:28,seq:18250,label:'gpu.limit_exceeded',kind:'hold'},{t:53,seq:18251,label:'gpu.limit_changed',kind:'info'}];
+const aps=m=>{const e=E(m),L=[
+ {t:0,title:'E-03 GPU Pod 요청',code:'POST /api/v1/workloads\n{ "name": "train-a", "template": "pytorch-cuda12",\n  "gpu": {"count": 1, "memory_mib": 8192},\n  "cpu_cores": 4, "memory_gib": 16,\n  "duration_hours": 72,\n  "purpose": "베어링 이상 탐지 모델 학습" }\n← { "workload_id": "wl-0012", "status": "running",\n    "limits": {"gpu_memory_mib": 8192} }'},
+ {t:5.6,title:'E-03 응답 · 한도 미선언',code:'POST /api/v1/workloads\n{ "name": "train-x", "gpu": {"count": 1} }\nHTTP/1.1 400 INVALID_REQUEST\n{ "error": { "code": "INVALID_REQUEST",\n    "message": "gpu.memory_mib는 필수입니다." } }\n# 거부: 한도 없이 GPU를 쓰는 Pod는 만들지 않습니다'},
+ {t:9,title:'I-03 자원 측정값 · 15초 주기',code:'POST /internal/v1/agent/metrics\n{ "node": "gpu-node-1", "samples": [{\n    "domain": "domain-1", "pod": "wl-0012",\n    "gpu_memory_mib": 6120,\n    "gpu_memory_avg_mib": 5870,\n    "gpu_memory_limit_mib": 8192,\n    "gpu_util_pct": 71.5 }] }\n# 실측값은 장치에서 직접 읽은 값'},
+ {t:25,title:'보안 이벤트 · 한도 초과',code:'{ "event_id": "evt-004410",\n  "source": "node-agent", "domain": "domain-1",\n  "subject": {"workload_id": "wl-0012"},\n  "event_type": "gpu.limit_exceeded",\n  "result": "'+(e?'enforced':'recorded')+'",\n  "detail": { "limit_mib": 8192, "used_mib": 9110,\n    "tolerance_mib": 300, "consecutive": 3,\n    "mode": "'+m+'" },\n  "measure": "P-M05" }'}];
+ if(e)L.push({t:37,title:'I-04 제어 명령 · 격리',code:'POST /internal/v1/agent/commands\n{ "command": "isolate_pod",\n  "target": {"domain": "domain-1", "pod": "wl-0012"},\n  "mode": "enforce",\n  "reason": "gpu.limit_exceeded · evt-004410" }\n# 격리 표식: Pod 주석 + 네임스페이스 표식\n# 승인 정책이 새 GPU Pod 생성을 거부'},
+  {t:39,title:'I-04 제어 명령 · 축출',code:'POST /internal/v1/agent/commands\n{ "command": "evict_pod",\n  "target": {"domain": "domain-1", "pod": "wl-0012"},\n  "mode": "enforce" }\n← { "result": "applied" }\n# 강제 삭제 — 메모리 반환까지 2.14초\n# (선행 연구 측정값)'});
+ else L.push({t:37,title:'기록 방식의 명령 처리',code:'POST /internal/v1/agent/commands\n{ "command": "evict_pod",\n  "target": {"domain": "domain-1", "pod": "wl-0012"},\n  "mode": "record" }\n# mode가 record이면 적용하지 않고\n# 적용했을 때의 결과만 계산해 돌려줍니다\n# Pod는 그대로 유지'});
+ L.push({t:47,title:'I-05 수요 예측 전달',code:'POST /internal/v1/forecasts\n{ "domain": "domain-2", "model_version": "fc-2",\n  "horizon_hours": 24, "step": "1h",\n  "predictions": [{\n    "gpu_memory_mib": {"p50": 4800, "p90": 5700},\n    "gpu_util_pct": {"p50": 65, "p90": 88} }],\n  "recommendation": {"gpu_memory_limit_mib": 6144} }\n# 예측 값은 시연용'},
+  {t:51.5,title:'I-04 제어 명령 · 한도 변경',code:'POST /internal/v1/agent/commands\n{ "command": "set_gpu_memory_limit",\n  "target": {"domain": "domain-2", "pod": "wl-0020"},\n  "params": {"limit_mib": 6144}, "mode": "enforce",\n  "reason": "forecast.rebalance" }\n← { "command_id": "cmd-0091", "result": "applied",\n    "previous": {"limit_mib": 8192} }'},
+  {t:58,title:'I-07 감사로그 · IF-303 이벤트',code:'POST /internal/v1/audit\n{ "source": "policy", "domain": "domain-2",\n  "event_type": "response.limit_changed",\n  "detail": {"command_id": "cmd-0091",\n    "from_mib": 8192, "to_mib": 6144},\n  "measure": "P-M10" }\nMQTT jbnu/v1/security/evdi/gpu\n{ "event_type": "gpu.limit_changed" }'});return L};
+const hi=(id,c,w)=>{const e=$(id);e.style.stroke=c||'';e.style.strokeWidth=c?(w||2.6):''};
+const dash=(id,t,on,sp=40)=>{const e=$(id);op(e,on?1:0);if(on)attr(e,'stroke-dashoffset',(-t*sp).toFixed(1))};
+const TAG={ok:['#0f6b4f','#7ff0c4'],warn:['#7a5206','#ffd684'],bad:['#7a2f2a','#ffb3a9'],off:['#2b3b5c','#93a8c6']};
+const tag=(i,k,l)=>{attr($('tg'+i),'fill',TAG[k][0]);attr($('tt'+i),'fill',TAG[k][1]);txt('tt'+i,l)};
+const pill=(id,c)=>{$(id).className='pill '+c};
+function render(t,c){const m=c.mode,e=E(m),u=[uA(t,m),uB(t),uC(t)],lim=[8192,limB(t),6144];
+ const cnt=(t>=23)+(t>=24)+(t>=25),viol=t>=25,iso=e&&t>=37,evd=e&&t>=41.14,evg=e&&between(t,39,41.14);
+ // Pod 행
+ op($('row0'),t>=3?(evd?.55:1):.3);
+ PODS.forEach((p,i)=>{const v=u[i],L=lim[i],fo=$('fo'+i),fv=$('fv'+i);attr(fo,'width',Math.max(0,gx(Math.min(v,L))-GX).toFixed(1));
+  const ov=Math.max(0,v-L);attr(fv,'x',gx(L).toFixed(1));attr(fv,'width',(ov/GM*GW).toFixed(1));attr(fo,'fill',ov>0?'#ffb547':'#3fe0a8');
+  attr($('lm'+i),'transform','translate('+gx(L).toFixed(1)+' 0)');
+  txt('nu'+i,num(v)+' / '+num(L)+' MiB');});
+ const try9=between(t,13.4,16.4),tr=$('tryR');op(tr,try9?(.55+.45*Math.sin(t*9)):0);attr(tr,'x',gx(6120).toFixed(1));attr(tr,'width',(gx(9000)-gx(6120)).toFixed(1));
+ txt('no0',t<3?'요청 전':try9?'9,000 MiB 요청 → 컨테이너 안에서 거부':evd?'축출됨 · 격리 표식 · 재생성 불가':iso?'격리 표식 부착':viol?(e?'위반 · 조치 대기':'위반 · 기록만 (record)'):t>=22.4?'판정선 8,492 초과':t>=19?'공유 상태 파일 변조 · 검사 우회':'한도 안 사용');
+ attr($('no0'),'fill',t>=19&&!try9?'#ffb3a9':try9?'#ffd684':'#93a8c6');
+ txt('no1',t>=52.98?'한도 8,192 → 6,144 · 재시작 없음':t>=52.5?'한도 변경 중…':'한도 안 사용');attr($('no1'),'fill',t>=52.5?'#7ff0c4':'#93a8c6');txt('no2','한도 안 사용');
+ if(t<3)tag(0,'off','요청 전');else if(evd)tag(0,'bad','격리 · 축출');else if(iso)tag(0,'bad','격리');else if(viol)tag(0,'bad','위반');else if(cnt)tag(0,'warn','초과 관찰 '+cnt+'/3');else tag(0,'ok','정상');
+ tag(1,'ok','정상');tag(2,'ok','정상');
+ hi('rb0',evd?'#7a2f2a':viol?'#ff6b5c':t>=19?'#ffc35e':'',2.4);hi('rb1',between(t,52.5,55)?'#3fe0a8':'',2.4);
+ // 한도 미선언·재생성 요청
+ const g1=between(t,4,8),g2=e&&between(t,42.5,46);op($('ghost'),g1||g2?1:0);op($('idle'),g1||g2?0:1);
+ txt('ghT',g2?'wl-0012 재생성 요청 · 격리 표식 네임스페이스':'새 Pod 요청 · 한도 미선언');txt('ghS',g2?'승인 정책이 생성 단계에서 거부':'gpu.memory_mib 없음');txt('ghR',g2?'생성 거부':'400 생성 거부');op($('ghX'),(g1&&t>=5.6)||(g2&&t>=44)?1:0);
+ const orBad=between(t,5.6,8)||(e&&between(t,44,46)),orChk=between(t,.5,3)||between(t,4,5.6)||(e&&between(t,42.5,44))||between(t,50.5,52.5);
+ hi('bOr',orBad?'#ff6b5c':orChk?'#ffc35e':between(t,3,4)?'#3fe0a8':'');
+ txt('orS',orBad?'생성 거부':between(t,.5,3)?'요청 확인 중…':between(t,3,4)?'wl-0012 생성 · 한도 8,192':between(t,50.5,52.5)?'예측 반영 · 한도 조정 명령':' ');attr($('orS'),'fill',orBad?'#ff9d91':between(t,3,4)?'#7ff0c4':'#ffd684');
+ // GPU 띠
+ attr($('fan'),'transform','rotate('+((t*160)%360).toFixed(1)+' 560 80)');
+ const SX=546,SW=324,sx=v=>SX+v/24576*SW,seg2=(a,b,col,o)=>'<rect x="'+sx(a).toFixed(1)+'" y="108" width="'+Math.max(0,sx(b)-sx(a)-1.5).toFixed(1)+'" height="24" rx="2" fill="'+col+'" opacity="'+o+'"/>';
+ let s='';const aOn=t>=3&&!evd;
+ s+=seg2(0,8192,aOn?'#25407a':'url(#hatchg)',aOn?1:.9);if(aOn)s+=seg2(0,Math.min(u[0],8192),viol?'#ff6b5c':'#3fe0a8',.85);
+ s+=seg2(8192,8192+lim[1],'#25407a',1)+seg2(8192,8192+u[1],'#3fe0a8',.85);if(lim[1]<8192)s+=seg2(8192+lim[1],16384,'url(#hatchg)',.9);
+ s+=seg2(16384,22528,'#25407a',1)+seg2(16384,16384+u[2],'#3fe0a8',.85)+seg2(22528,24576,'url(#hatchg)',.9);
+ if(aOn&&u[0]>8192)s+='<rect x="'+sx(22528).toFixed(1)+'" y="108" width="'+((u[0]-8192)/24576*SW).toFixed(1)+'" height="24" fill="#ff6b5c"/>';
+ html('strip','<defs><pattern id="hatchg" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#132038"/><path d="M0 0v7" stroke="#3a5a94" stroke-width="2"/></pattern></defs>'+s);
+ // Node Agent
+ const ph=t>=8?Math.floor((t%1)*3):-1;
+ for(let i=0;i<6;i++){let col='';if(i<3&&ph===i)col=i===2&&t>=22.4&&!evd?(viol?'#ff6b5c':'#ffc35e'):'#56d4ea';
+  if(i===3&&e&&between(t,36.5,41.2))col='#ff6b5c';if(i===4&&(between(t,14.6,15.8)||between(t,27.5,31.5)||between(t,29.6,30.8)||between(t,44.6,45.8)||between(t,59,61)))col='#3fe0a8';if(i===5&&(between(t,51.5,53.2)||(e&&between(t,36.5,39.5))))col='#ffc35e';
+  hi('md'+i,col,2.4)}
+ const over=u[0]>8492;txt('fx','실측 '+num(u[0])+(over?' > ':' ≤ ')+'한도 8,192 + 허용 오차 300');attr($('fx'),'fill',over?'#ff9d91':'#e6eefb');
+ const cc=evd?0:cnt;for(let i=0;i<3;i++)attr($('cd'+i),'fill',i<cc?(cc>=3?'#ff6b5c':'#ffc35e'):'#243758');
+ txt('cst',evd?'격리 · 위반 종료':viol?'위반 확정 (3/3)':cnt?'초과 관찰 ('+cnt+'/3)':'정상');attr($('cst'),'fill',evd?'#93a8c6':viol?'#ff9d91':cnt?'#ffd684':'#7ff0c4');
+ hi('bNa',viol&&!evd?'#7a4a3a':'',2);
+ dash('fM',t,between(t,14.6,16)||between(t,29.6,31)||between(t,44.6,46)||between(t,59.6,61));
+ dash('fK',t,between(t,51.5,53)||(e&&between(t,36.5,39.5)),-46);dash('fF',t,between(t,49,51),46);
+ // 예측
+ const fp=seg(t,46.5,49.5),FX=958,FY=304,FW=278,fy=v=>FY-v/9000*66,pt=(k,f)=>{const x=FX+k/23*FW,b=4300+900*Math.sin(k/23*Math.PI*1.6+.4)+260*Math.sin(k*1.3);return[x,fy(b*f)]};
+ const n=Math.round(fp*23);let pl='',up='',dn='';for(let k=0;k<=n;k++){const[x,y]=pt(k,1),[,yu]=pt(k,1.18),[,yd]=pt(k,.86);pl+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);up+=(k?'L':'M')+x.toFixed(1)+' '+yu.toFixed(1);dn='L'+x.toFixed(1)+' '+yd.toFixed(1)+dn}
+ attr($('fcLine'),'d',pl||'M0 0');op($('fcLine'),fp>0?1:0);attr($('fcBand'),'d',fp>0?up+dn+'Z':'M0 0');op($('fcBand'),fp>0?.22:0);
+ attr($('fcLim'),'d','M'+FX+' '+fy(6144).toFixed(1)+'H'+(FX+FW));op($('fcLim'),t>=49.5?1:0);op($('fcN'),t>=49.5?1:0);
+ txt('fcT',t>=46.5?'도메인 2 · 24시간 예측 p50 · p90 띠 (시연값)':'도메인 2 · GPU 메모리 예측 대기');
+ hi('bIa',between(t,46.5,51)?'#56d4ea':between(t,29.6,31.5)?'#ffc35e':'',2.2);
+ // 조치 단계
+ const ls=[t>=28,t>=31,iso,e&&t>=39];txt('modeT','mode: '+m);
+ LD.forEach((_,i)=>{const on=ls[i],dis=!e&&i>1;attr($('ld'+i),'fill',on?(i>1?'#5a2420':'#123f38'):'#16294a');attr($('ld'+i),'stroke',on?(i>1?'#ff6b5c':'#3fe0a8'):'#2e4674');attr($('lt'+i),'fill',on?'#fff':dis?'#4d6187':'#7e96ba');attr($('ld'+i),'stroke-dasharray',dis?'4 3':'');});
+ chain($('chain'),chn(m),t,196,464,150,18);
+ const pub=t>=59;attr($('unsDot'),'fill',pub?'#3fe0a8':'#3a4d70');attr($('unsDot'),'r',pub?6+2*Math.abs(Math.sin(t*4)):6);
+ // 카드
+ txt('eLim','8,192 MiB · K8s 선언값');html('eUse','<b style="color:'+(over?'#c0321f':'inherit')+'">'+num(u[0])+' MiB</b> · 호스트 실측(NVML)');
+ txt('eCnt',(evd?0:cnt)+' / 3 · 판정 주기 1초');txt('eMode',e?'enforce · 기록+통지+격리+축출':'record · 기록+통지 (운영 초기)');
+ const pb=$('pBadge');pb.className='badge '+(t<3?'':evd?'block':iso?'block':viol?'block':cnt?'hold':'pass');pb.textContent=t<3?'대기':evd?'격리 · 축출':iso?'격리':viol?'위반':cnt?'초과 관찰':'정상';
+ // 차트
+ const cxp=v=>52+v/64*556,cyp=v=>136-v*.0126;let d1='',d2='';for(let x=0;x<=t+1e-6;x+=.5){const v=uA(x,m);d1+=(d1?'L':'M')+cxp(x).toFixed(1)+' '+cyp(v).toFixed(1);if(v>8492)d2+=(d2?'L':'M')+cxp(x).toFixed(1)+' '+cyp(v).toFixed(1)}
+ attr($('cline'),'d',d1||'M0 0');attr($('cover'),'d',d2||'M0 0');attr($('cdot'),'cx',cxp(t));attr($('cdot'),'cy',cyp(u[0]));attr($('cdot'),'fill',over?'#f0503f':'#12a374');
+ const mk=[[19,'우회','#e39a17'],[25,'위반','#f0503f']];if(e)mk.push([39,'축출','#f0503f']);
+ html('cmark',mk.filter(q=>t>=q[0]).map(q=>'<path d="M'+cxp(q[0]).toFixed(1)+' 34V136" stroke="'+q[2]+'" stroke-dasharray="3 3"/><text x="'+(cxp(q[0])+4).toFixed(1)+'" y="130" font-size="11.5" font-weight="800" fill="'+q[2]+'">'+q[1]+'</text>').join(''));
+ txt('cval','지금 '+num(u[0])+' MiB'+(over?' · 판정선보다 '+num(u[0]-8492)+' MiB 초과':''));
+ // 상태·조치 표시
+ const sIdx=t<3?-1:evd||iso?3:viol?2:cnt?1:0;['s0','s1','s2','s3'].forEach((id,i)=>pill(id,i===sIdx?'on'+(i===1?' warn':i>=2?' bad':''):(!e&&i===3?'off':'')));
+ ['a0','a1','a2','a3'].forEach((id,i)=>pill(id,ls[i]?'done':(!e&&i>1?'off':'')));
+ txt('aNote',e?'격리를 축출보다 먼저 — 재생성을 막기 위해':'기록 방식 — 격리·축출은 하지 않음');
+}
+createSim({duration:64,modes:[['enforce','조치 방식 (enforce) · 격리·축출'],['record','기록 방식 (record) · 운영 초기']],stages:m=>ST[m],events:evs,apis:aps,render,doneTitle:'시연 완료 · 배분·조치 이력 저장',
+ state:(t,m)=>({used_mib:Math.round(uA(t,m)),violation:t>=25,evicted:E(m)&&t>=41.14,limit_wl0020:Math.round(limB(t))})});

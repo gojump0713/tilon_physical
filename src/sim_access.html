@@ -1,0 +1,209 @@
+@@meta
+{"title":"틸론 · eVDI 접속·도메인 격리 시뮬레이터","h1":"eVDI 접속 · 도메인별 격리 실행공간","sub":"검증된 주체만 자기 도메인의 접근용 VM으로 들어가고, 다른 도메인의 볼륨·네트워크에는 닿지 못합니다.","sceneTitle":"참여기업 사무동 → eVDI 관리 영역 → 도메인별 실행공간","foot":"<b>시연 범위</b> 접근용 VM·개발용 VM은 [가동], GPU Pod는 [제공 예정], 세션 브로커·TrustCore 연계·기록 발행은 [설계] 단계입니다. 교차 접근·직접 접속 차단은 시험 항목(TC-202·203·207)으로 정의한 동작이며 아직 시험 전입니다. 계정·세션 번호는 시연용 예시입니다."}
+@@style
+.reach{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;margin-top:6px}
+.rc{border:1px solid #e3e9f2;border-radius:7px;padding:5px 10px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;background:#fafcff;color:#5c6c84}
+.rc b{font-size:12.5px;border-radius:4px;padding:1px 8px;background:#e8eef8;color:#6a7a94}
+.rc.ok{border-color:#a9e2cf;background:#f4fcf9}.rc.ok b{background:#d7f6ea;color:#0b7352}
+.rc.ng{border-color:#f5b6ad;background:#fff8f6}.rc.ng b{background:#ffe1dc;color:#b12b19}
+.rl{padding:8px 16px 0;font-size:12.5px;color:#71809a}
+.tiles.c4{grid-template-columns:repeat(4,1fr)}
+@@scene
+<!-- 사용자 -->
+<rect class="zone" x="14" y="14" width="232" height="438" rx="12"/>
+<text class="zt" x="30" y="38">참여기업 · 사무동</text>
+<text class="t" x="46" y="68">A사 AI 엔지니어</text><text class="m" x="46" y="85" id="uid">did:facosjbnu:user:a017</text>
+<path class="wire" d="M206 150H256V305H286"/>
+<path id="w2a" class="wire" d="M172 276H236V195H286"/><path id="w2b" class="wire" d="M172 276H236V315H286" opacity="0"/>
+<path id="fU" class="flow good" d="M206 150H256V305H286" opacity="0"/>
+<g filter="url(#sh)"><rect x="46" y="96" width="160" height="104" rx="7" fill="#22364c" stroke="#8ea6bd" stroke-width="3"/>
+<rect x="54" y="104" width="144" height="88" rx="3" fill="#0c1829"/>
+<g id="rdp" opacity="0"><rect x="54" y="104" width="144" height="88" rx="3" fill="#123a66"/><rect x="54" y="104" width="144" height="13" fill="#1f4bff"/><text x="60" y="114" font-size="8.5" fill="#fff" font-weight="700">접근용 VM · domain-1</text>
+<rect x="62" y="124" width="62" height="42" rx="2" fill="#0d172d" stroke="#56d4ea"/><path d="M67 133h30M67 141h44M67 149h24M67 157h36" stroke="#7ff0c4" stroke-width="2"/>
+<rect x="132" y="124" width="58" height="19" rx="2" fill="#1c4f8a"/><rect x="132" y="147" width="58" height="19" rx="2" fill="#1c4f8a"/><rect x="54" y="181" width="144" height="11" fill="#0d1a33"/><rect x="58" y="184" width="8" height="5" fill="#56d4ea"/></g>
+<g id="lock"><rect x="113" y="146" width="26" height="21" rx="3" fill="#4a6594"/><path d="M119 146v-8a7 7 0 0 1 14 0v8" fill="none" stroke="#4a6594" stroke-width="3.2"/><text x="126" y="182" text-anchor="middle" font-size="9.5" fill="#6f86ab">세션 없음</text></g>
+<path d="M112 200h28l6 16h-40z" fill="#5d7690"/><rect x="92" y="216" width="68" height="7" rx="3" fill="#8196ab"/></g>
+<text class="s" x="46" y="248">접속 자격</text>
+<g transform="translate(126 276)"><rect x="-46" y="-19" width="92" height="38" rx="6" fill="#16294a" stroke="#56d4ea" stroke-width="1.6"/><circle cx="-30" cy="-4" r="6.5" fill="#56d4ea"/><path d="M-40 13c2-9 18-9 20 0z" fill="#56d4ea"/><text id="cardT" x="-12" y="-2" font-size="12" font-weight="800" fill="#e6eefb">DID · VC</text><text x="-12" y="12" font-size="10" fill="#93a8c6">소속 A사</text></g>
+<g id="atk" opacity="0"><rect x="30" y="322" width="200" height="110" rx="8" fill="#35151a" stroke="#ff6b5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="44" y="338" width="44" height="30" rx="3" fill="#1a0d10" stroke="#ff8a7c" stroke-width="2"/><path d="M38 376h56l-5-7h-46z" fill="#ff8a7c"/>
+<text x="100" y="352" font-size="13.5" font-weight="800" fill="#ffb3a9" id="atkT"> </text><text x="100" y="371" font-size="11.5" fill="#ff9d91" id="atkS"> </text><text x="44" y="414" font-size="11.5" fill="#d98f86" id="atkN"> </text></g>
+<path id="fC" class="flow bad" d="M230 420H256V444H582" opacity="0"/>
+<!-- 관리 영역 -->
+<rect class="zone" x="266" y="14" width="300" height="438" rx="12" style="fill:#12203f"/>
+<text class="zt" x="282" y="38">eVDI 관리 영역</text>
+<g id="gTc"><rect class="nb" id="bTc" x="286" y="50" width="260" height="60" rx="9"/><text class="t" x="300" y="75">TrustCore</text><text class="s" x="300" y="95" id="tcS">DID/VC 검증 · 라온시큐어</text><g data-chip="연계" transform="translate(494 56)"/>
+<path class="wire" d="M416 110V160"/><text class="m" x="424" y="140">IF-201 검증 요청</text></g>
+<g id="gBr"><rect class="nb" id="bBr" x="286" y="160" width="260" height="70" rx="9"/><text class="t" x="300" y="184">세션 브로커</text><text class="s" x="300" y="203">Orchestrator · 검증된 주체만 연결</text><text id="brS" x="300" y="221" font-size="12.5" font-weight="700" fill="#ffd684"> </text><g data-chip="설계" transform="translate(494 166)"/>
+<path class="wire" d="M416 230V270"/><path id="fBA" class="flow good" d="M416 230V270" opacity="0"/></g>
+<rect class="nb" id="bAc" x="286" y="270" width="260" height="70" rx="9"/><text class="t" x="300" y="294">접근 제어 · Dstation</text><text class="s" x="300" y="313">화면 전송만 통과 · 파일·클립보드 차단</text><text id="acS" x="300" y="331" font-size="12.5" font-weight="700" fill="#ffd684"> </text><g data-chip="가동" transform="translate(494 276)"/>
+<rect class="nb" id="bLog" x="286" y="368" width="260" height="62" rx="9"/><text class="t" x="300" y="393">기록 · 이벤트</text><text class="s" x="300" y="413">IF-208 감사로그 · IF-301 세션 이벤트</text><g data-chip="설계" transform="translate(494 374)"/>
+<circle id="pulse" r="7" fill="#56d4ea" opacity="0" filter="url(#glow)"/>
+<!-- 클러스터 -->
+<rect class="zone" x="586" y="14" width="690" height="438" rx="12"/>
+<text class="zt" x="602" y="38">K8s 클러스터 · 도메인별 격리 실행공간</text><text class="s" x="1260" y="38" text-anchor="end">도메인 경계: 네임스페이스 · 네트워크 정책 · 볼륨 연결 제한</text>
+<path class="wire" d="M546 305H576V142H616"/><path id="fS" class="flow good" d="M546 305H576V142H616" opacity="0"/>
+<rect id="dom1" class="nb" x="602" y="48" width="658" height="166" rx="10" style="fill:#13233f"/>
+<text class="t" x="616" y="72">도메인 1 · A사</text><text class="m" x="722" y="72">namespace domain-1</text>
+<rect id="nAv" class="nb" x="616" y="84" width="150" height="116" rx="8"/><g transform="translate(630 96)"><path d="M0 0h10v10H0zM12 0h10v10H12zM0 12h10v10H0zM12 12h10v10H12z" fill="#56d4ea"/></g>
+<text class="t" x="630" y="142">접근용 VM</text><text class="s" x="630" y="160">Windows · 유일한 입구</text><g data-chip="가동" transform="translate(630 170)"/>
+<rect id="nDv" class="nb" x="796" y="84" width="150" height="116" rx="8"/><g transform="translate(810 96)"><rect width="26" height="22" rx="3" fill="#0c1829" stroke="#7ff0c4"/><path d="M5 7l5 4-5 4M13 16h8" stroke="#7ff0c4" stroke-width="2" fill="none"/></g>
+<text class="t" x="810" y="142">개발용 VM</text><text class="s" x="810" y="160">Linux · 개발 작업 공간</text><g data-chip="가동" transform="translate(810 170)"/>
+<rect id="nGp" class="nb" x="976" y="84" width="130" height="116" rx="8"/><g transform="translate(990 96)"><rect x="3" y="3" width="20" height="16" rx="2" fill="#1c315a" stroke="#ffd684" stroke-width="1.6"/><path d="M7 0v3M13 0v3M19 0v3M7 19v3M13 19v3M19 19v3M0 8h3M0 14h3M23 8h3M23 14h3" stroke="#ffd684" stroke-width="1.6"/></g>
+<text class="t" x="990" y="142">GPU Pod</text><text class="s" x="990" y="160">학습·추론 컨테이너</text><g data-chip="제공 예정" transform="translate(990 170)"/>
+<rect id="nVo" class="nb" x="1136" y="84" width="110" height="116" rx="8"/><g transform="translate(1150 96)"><path d="M0 5v14c0 3 5 5 12 5s12-2 12-5V5" fill="#1c315a" stroke="#a9c4ff" stroke-width="1.6"/><ellipse cx="12" cy="5" rx="12" ry="5" fill="#25407a" stroke="#a9c4ff" stroke-width="1.6"/></g>
+<text class="t" x="1150" y="142">도메인 볼륨</text><text class="s" x="1150" y="160">데이터 · 모델</text><g data-chip="설계" transform="translate(1150 170)"/>
+<path class="wire" d="M766 142H796M946 142H976M1106 142H1136"/>
+<text class="m" x="781" y="134" text-anchor="middle">SSH</text><text class="m" x="961" y="134" text-anchor="middle">SSH</text><text class="m" x="1121" y="134" text-anchor="middle">연결</text>
+<path id="f1" class="flow good" d="M766 142H796" opacity="0"/><path id="f2" class="flow good" d="M946 142H976" opacity="0"/><path id="f3" class="flow good" d="M1106 142H1136" opacity="0"/>
+<path id="wall1" d="M602 226H1260" stroke="#56628a" stroke-width="3" stroke-dasharray="3 6"/>
+<rect class="nb" x="602" y="238" width="658" height="96" rx="10" style="fill:#121f39" opacity=".9"/><text class="t" x="616" y="260" opacity=".85">도메인 2 · B사</text><text class="m" x="722" y="260">namespace domain-2</text>
+<path d="M602 344H1260" stroke="#56628a" stroke-width="3" stroke-dasharray="3 6"/>
+<rect class="nb" x="602" y="354" width="658" height="86" rx="10" style="fill:#121f39" opacity=".9"/><text class="t" x="616" y="376" opacity=".85">도메인 3 · C사</text><text class="m" x="722" y="376">namespace domain-3</text>
+<g id="minis"></g>
+<circle id="pA" r="7" fill="#ff6b5c" opacity="0" filter="url(#glow)"/><circle id="pB" r="7" fill="#ff6b5c" opacity="0" filter="url(#glow)"/>
+<g id="marks"></g>
+<g id="card" opacity="0" filter="url(#glow)"><rect x="-17" y="-11" width="34" height="22" rx="4" fill="#56d4ea"/><circle cx="-8" cy="-2" r="4" fill="#0d172d"/><path d="M1 -4h11M1 2h8" stroke="#0d172d" stroke-width="2"/></g>
+<g id="bad" opacity="0" filter="url(#glow)"><rect x="-17" y="-11" width="34" height="22" rx="4" fill="#ff6b5c"/><circle cx="-8" cy="-2" r="4" fill="#35151a"/><path d="M1 -4h11M1 2h8" stroke="#35151a" stroke-width="2"/></g>
+<g id="pC" opacity="0" filter="url(#glow)"><rect x="-15" y="-9" width="30" height="18" rx="4" fill="#ff6b5c"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#35151a">SSH</text></g>
+<!-- 감사로그 -->
+<text class="zt" x="30" y="480">감사로그 · 해시 체인</text><text class="s" x="30" y="498">I-07 · 추가만 가능</text>
+<g id="chain"></g><text id="chainNote" x="196" y="487" class="s" opacity="0">해시 체인 감사로그와 보안 이벤트 발행은 2차년도 구현 · 현재는 Dstation 접속 기록으로 확인</text>
+<rect class="nb" x="930" y="462" width="330" height="40" rx="8"/><circle id="unsDot" cx="950" cy="482" r="6" fill="#3a4d70"/><text class="t" x="966" y="478" font-size="13">UNS/MQTT 보안 이벤트</text><text class="m" x="966" y="494">jbnu/v1/security/evdi/session</text>
+@@entity
+<div class="chead"><span>현재 접속 시도</span><b class="badge" id="sBadge">대기</b></div>
+<dl class="kv">
+<dt>접속 주체</dt><dd id="eSub" class="mono"></dd>
+<dt>자격 검증</dt><dd id="eVer"></dd>
+<dt>배정 도메인</dt><dd id="eDom"></dd>
+<dt>접속 경로</dt><dd id="ePath"></dd>
+<dt>통과 채널</dt><dd id="eCh"></dd>
+<dt>세션</dt><dd id="eSes" class="mono"></dd>
+</dl>
+@@lower
+<section class="card"><div class="chead"><span>격리 지표</span><em>목표: 도메인 간 교차 접근 0건 (REQ-NFR-201)</em></div>
+<div class="tiles c4"><div class="tile"><label>연결된 세션</label><b id="kConn">0</b><small>검증 통과</small></div><div class="tile"><label>거부한 접속</label><b id="kDeny" style="color:#c0321f">0</b><small>위장 · 우회</small></div><div class="tile"><label>교차 접근 시도</label><b id="kTry">0</b><small>볼륨 · 네트워크</small></div><div class="tile"><label>교차 접근 성공</label><b id="kOk" style="color:#0b7352">0<em>건</em></b><small>목표 0건</small></div></div>
+<div class="rl">도메인 1 세션이 닿는 범위</div>
+<div class="reach"><div class="rc" id="r1">도메인 1 자원<b>확인 전</b></div><div class="rc" id="r2">도메인 2 자원<b>확인 전</b></div><div class="rc" id="r3">외부 직접 경로<b>확인 전</b></div></div></section>
+<section class="card"><div class="chead"><span>위협과 통제 지점</span><em>eVDI 설계서 7.1 위협 대응</em></div>
+<div class="pbody"><table class="mx"><thead><tr><th>위협</th><th>통제 지점</th><th>요구사항 · 시험</th><th>이번 시연</th></tr></thead><tbody>
+<tr><td><b>TH-21</b> 검증되지 않은 접속</td><td id="c1">세션 브로커 + TrustCore</td><td>REQ-VDI-206 · TC-207</td><td id="tb1">—</td></tr>
+<tr><td><b>TH-22</b> 다른 도메인 접근</td><td>네임스페이스 · 네트워크 정책</td><td>REQ-VDI-202 · TC-202</td><td id="tb2">—</td></tr>
+<tr><td><b>우회</b> GPU Pod 직접 접속</td><td>접근용 VM 경유 강제</td><td>REQ-VDI-203 · TC-203</td><td id="tb3">—</td></tr>
+<tr><td><b>TH-23</b> 파일·클립보드 반출</td><td>접근 제어 (Dstation)</td><td>REQ-VDI-204 · TC-204</td><td><b class="badge info">상시 적용</b></td></tr>
+</tbody></table></div></section>
+@@modal
+<h2>설계 근거와 시연 범위 — eVDI 접속·도메인 격리</h2>
+<h3>설계서에 정한 내용</h3>
+<ul><li>UC-01 eVDI 접속 [설계]: ① 기관 담당자가 DID·VC를 제시 ② 세션 브로커가 TrustCore에 검증 요청 ③ 검증에 성공한 사용자에게 해당 도메인의 접근용 VM 접속 허용</li>
+<li>도메인마다 접근용 VM(Windows)·개발용 VM(Linux)·GPU Pod를 따로 두고, 볼륨은 해당 도메인에만 연결합니다 (REQ-VDI-201·202·212)</li>
+<li>GPU Pod는 접근용 VM을 거친 경우에만 접속할 수 있습니다 (REQ-VDI-203). 요청 도메인이 토큰의 도메인과 다르면 403 DOMAIN_MISMATCH로 거부합니다 (API 설계서)</li>
+<li>TrustCore 연계 전까지는 Dstation 계정과 접근 제어로 접속을 통제합니다 (TH-21, 임시 통제 제안)</li></ul>
+<h3>시연에서 가정한 내용</h3>
+<ul><li>접근용 VM·개발용 VM은 [가동], GPU Pod는 [제공 예정], 세션 브로커·기록 발행은 [설계] 단계입니다.</li>
+<li>교차 접근 차단(TC-202), 접근 경로 제한(TC-203), 미검증 주체 차단(TC-207)은 시험 항목으로 정의한 기대 동작이며 아직 시험 전입니다.</li>
+<li>사용자·세션 번호, 이벤트 이름(session.connected 등), 차단 시도의 순서는 흐름을 보이기 위한 예시입니다.</li></ul>
+@@script
+const MN=[['접근용 VM',616,150],['개발용 VM',796,150],['GPU Pod',976,130],['볼륨',1136,110]];
+$('minis').innerHTML=[[270,52],[384,44]].map(([y,h])=>MN.map(([n,x,w])=>'<rect class="nb" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" opacity=".8"/><text class="s" x="'+(x+w/2)+'" y="'+(y+h/2+4)+'" text-anchor="middle">'+n+'</text>').join('')+'<path class="wire" d="M766 '+(y+h/2)+'H796M946 '+(y+h/2)+'H976M1106 '+(y+h/2)+'H1136" opacity=".6"/>').join('');
+const MK=[['x0',272,195,'',0,0],['x1',871,226,'볼륨 연결 거부',18,4],['x2',1041,226,'통신 차단',18,4],['x3',586,444,'직접 접속 거부',17,5]];
+$('marks').innerHTML=MK.map(([id,x,y,l,lx,ly])=>'<g id="'+id+'" opacity="0" transform="translate('+x+' '+y+')"><circle r="11" fill="#ff6b5c" filter="url(#glow)"/><path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+(l?'<text x="'+lx+'" y="'+ly+'" font-size="12" font-weight="800" fill="#ffb3a9">'+l+'</text>':'')+'</g>').join('');
+const PA={design:[[126,276],[236,276],[236,195],[286,195]],now:[[126,276],[236,276],[236,315],[286,315]]};
+const PB={design:[[230,396],[236,396],[236,195],[286,195]],now:[[230,396],[236,396],[236,315],[286,315]]};
+const PC=[[230,420],[256,420],[256,444],[578,444]];
+const mv=(el,pts,t,a,b,hold=0)=>{const on=t>=a&&t<b+hold;op(el,on?1:0);if(on){const[x,y]=along(pts,ease(seg(t,a,b)));setT(el,x,y)}};
+const hi=(id,c,w)=>{const e=$(id);e.style.stroke=c||'';e.style.strokeWidth=c?(w||2.6):''};
+const dash=(id,t,on,sp=40)=>{const e=$(id);op(e,on?1:0);if(on)attr(e,'stroke-dashoffset',(-t*sp).toFixed(1))};
+const S=(name,end,title,desc,caption,tone)=>({name,end,title,desc,caption,tone:tone||''});
+const ST={design:[
+ S('접속 요청',7,'엔지니어가 DID·VC를 제시해 접속을 요청합니다.','사용자와 접속 단말의 DID를 함께 제시합니다. 이 단계에서는 어떤 실행공간에도 연결되지 않습니다.','A사 엔지니어가 사무동 PC에서 접속을 요청합니다.'),
+ S('신원 검증',15,'세션 브로커가 TrustCore에 자격 검증을 요청합니다.','검증 결과의 claims(domain, role)로 들어갈 도메인을 정합니다. 사용자가 도메인을 고르지 않습니다.','TrustCore가 VC의 서명과 상태를 확인합니다.'),
+ S('세션 연결',24,'도메인 1의 접근용 VM으로만 세션을 연결합니다.','화면 전송만 통과합니다. 개발용 VM과 GPU Pod에는 접근용 VM에서 SSH로 들어갑니다.','접근용 VM → 개발용 VM → GPU Pod 순서로만 들어갑니다.','ok'),
+ S('위조 자격 차단',33,'서명이 맞지 않는 VC는 세션을 연결하지 않습니다.','TrustCore가 무효로 판정하면 세션 브로커가 401로 거부하고 이벤트를 남깁니다.','외부 공격자가 위조한 자격으로 접속을 시도합니다.','warn'),
+ S('교차 접근 차단',43,'도메인 1에서 도메인 2의 볼륨·네트워크에 닿지 못합니다.','네임스페이스, 네트워크 정책, 볼륨 연결 제한이 겹쳐 막습니다. 목표는 교차 접근 0건입니다.','도메인 1 안에서 다른 도메인의 자원으로 접근을 시도합니다.','warn'),
+ S('직접 접속 차단',52,'접근용 VM을 거치지 않은 SSH는 거부합니다.','GPU Pod는 접근용 VM에서만 접속할 수 있습니다. 외부에서 주소를 알아도 연결되지 않습니다.','외부에서 GPU Pod로 곧바로 접속을 시도합니다.','warn'),
+ S('기록·이벤트',62,'접속과 차단 이력을 감사로그에 남기고 이벤트를 발행합니다.','연결 1건, 거부 4건. Internal AI가 이 기록으로 접속 이상을 분석합니다.','모든 접속 시도가 해시 체인으로 기록됩니다.','ok')],
+now:[
+ S('계정 로그인',7,'엔지니어가 기관 계정으로 접속을 요청합니다.','현재 시범환경은 Dstation 계정과 접근 제어로 접속을 통제합니다. DID/VC 검증은 2차년도에 연계합니다.','A사 엔지니어가 사무동 PC에서 접속을 요청합니다.'),
+ S('계정·정책 확인',15,'접근 제어(Dstation)가 계정과 접근 정책을 확인합니다.','계정에 배정된 도메인의 접근용 VM만 접속 대상으로 열립니다.','Dstation이 계정과 접속 대상을 확인합니다.'),
+ S('세션 연결',24,'도메인 1의 접근용 VM으로만 세션을 연결합니다.','화면 전송만 통과하고 파일 반입만 허용합니다. 반출은 차단합니다(임시 통제).','접근용 VM → 개발용 VM 순서로만 들어갑니다.','ok'),
+ S('미등록 계정 차단',33,'등록되지 않은 계정은 접속을 거부합니다.','접근 제어가 계정을 확인하지 못하면 세션을 만들지 않습니다.','등록되지 않은 계정으로 접속을 시도합니다.','warn'),
+ S('교차 접근 차단',43,'도메인 1에서 도메인 2의 볼륨·네트워크에 닿지 못합니다.','네임스페이스, 네트워크 정책, 볼륨 연결 제한으로 막는 설계입니다. 시험(TC-202)은 시범환경에서 수행할 예정입니다.','도메인 1 안에서 다른 도메인의 자원으로 접근을 시도합니다.','warn'),
+ S('직접 접속 차단',52,'접근용 VM을 거치지 않은 SSH는 거부합니다.','실행공간에 들어가는 입구는 접근용 VM 하나입니다(TC-203 시험 예정).','외부에서 실행공간으로 곧바로 접속을 시도합니다.','warn'),
+ S('접속 기록',62,'접속과 차단 이력은 Dstation 접속 기록으로 확인합니다.','공통 형식의 감사로그와 보안 이벤트 발행은 2차년도에 구현합니다.','현재는 Dstation의 접속 기록을 사용합니다.','ok')]};
+const evs=m=>{const d=m==='design';return[
+ {t:5.5,kind:'info',tag:'요청',text:'<b>A사 엔지니어</b> 접속 요청 · '+(d?'DID·VC 제시':'기관 계정')},
+ {t:13.5,kind:'pass',tag:'검증',text:d?'TrustCore 검증 성공 · domain-1 · role engineer':'Dstation 계정 확인 · 도메인 1 배정'},
+ {t:17.5,kind:'pass',tag:'연결',text:'<b>sess-0031</b> → 도메인 1 접근용 VM (Windows)'},
+ {t:21.5,kind:'info',tag:'경유',text:'접근용 VM → 개발용 VM'+(d?' → GPU Pod':'')+' (SSH)'},
+ {t:31.7,kind:'block',tag:'차단',text:d?'<b>위조 VC</b> · 세션 미연결 · 401 UNAUTHENTICATED':'<b>미등록 계정</b> · 접속 거부'},
+ {t:36.5,kind:'block',tag:'차단',text:'도메인 1 → 도메인 2 <b>볼륨 연결</b> 거부'},
+ {t:40.5,kind:'block',tag:'차단',text:'도메인 1 → 도메인 2 <b>네트워크 통신</b> 차단'},
+ {t:48.5,kind:'block',tag:'차단',text:'외부 → GPU Pod <b>직접 SSH</b> 거부'},
+ {t:53,kind:'info',tag:'기록',text:d?'감사로그 5건 기록 · 직전 기록의 해시 연결':'Dstation 접속 기록 확인'},
+ ...(d?[{t:55,kind:'info',tag:'발행',text:'세션 이벤트 · <code>jbnu/v1/security/evdi/session</code>'}]:[])]};
+const CH=[{t:17.5,seq:18240,label:'session.connected',kind:'pass'},{t:31.7,seq:18241,label:'session.denied',kind:'block'},{t:36.5,seq:18242,label:'isolation.denied',kind:'block'},{t:40.5,seq:18243,label:'isolation.denied',kind:'block'},{t:48.5,seq:18244,label:'session.denied',kind:'block'}];
+const DM='HTTP/1.1 403 DOMAIN_MISMATCH\n{ "error": { "code": "DOMAIN_MISMATCH",\n    "message": "요청한 도메인이 토큰의 도메인과 다릅니다.",\n    "request_id": "req-20261205-0001" } }\n# 차단: domain-1 주체가 domain-2 자원을 요청\n# 볼륨 연결 제한과 네트워크 정책이 함께 막습니다',
+ SSH='# 거부: 접근용 VM을 거치지 않은 SSH\nssh wl-0012.domain-1.internal -p 22\n  → connection refused (네트워크 정책)\n# GPU Pod는 접근용 VM에서만 접속 (REQ-VDI-203)\n# 시험 항목 TC-203 — 기대 결과: 접속 거부';
+const AP={design:[
+ {t:0,title:'접근 토큰 발급 요청',code:'POST /api/v1/auth/token\n{ "presentation": "<DID 기반 증명(VP)>",\n  "challenge": "b7f3c1e0" }\n# 사용자 did:facosjbnu:user:a017\n# 단말   did:facosjbnu:device:pc-204'},
+ {t:7.5,title:'X-01 신원 검증 · TrustCore',code:'POST {trustcore-host}/verifications\n{ "presentation": "<VP>", "challenge": "b7f3c1e0",\n  "required_claims": ["domain", "role"] }\n← 응답\n{ "verified": true,\n  "claims": {"domain": "domain-1",\n             "role": "engineer"},\n  "credential_status": "valid" }'},
+ {t:13.5,title:'토큰 발급 · 세션 연결',code:'HTTP/1.1 200 OK\n{ "access_token": "<토큰>", "token_type": "Bearer",\n  "expires_in": 3600,\n  "subject": "did:facosjbnu:user:a017",\n  "domain": "domain-1" }\n# 승인: 도메인은 인증 결과로 정해집니다\n# 세션 sess-0031 → 도메인 1 접근용 VM'},
+ {t:31.7,title:'X-01 응답 · 검증 실패',code:'← 응답 (X-01 신원 검증)\n{ "verified": false,\n  "credential_status": "invalid" }\nHTTP/1.1 401 UNAUTHENTICATED\n{ "error": { "code": "UNAUTHENTICATED",\n    "message": "토큰 검증에 실패했습니다." } }\n# 거부: 세션을 연결하지 않고 이벤트를 남깁니다'},
+ {t:36.5,title:'도메인 한정 · 교차 접근',code:DM},{t:48.5,title:'접근 경로 제한',code:SSH},
+ {t:53,title:'I-07 감사로그 · IF-301 이벤트',code:'POST /internal/v1/audit\n{ "source": "orchestrator", "domain": "domain-1",\n  "event_type": "session.denied",\n  "result": "denied" }\n← { "seq": 18244, "hash": "sha256:…",\n    "prev_hash": "sha256:…" }\nMQTT jbnu/v1/security/evdi/session\n{ "event_type": "session.denied", "result": "denied" }'}],
+now:[
+ {t:0,title:'현재 가동 구성',code:'# 1차년도 시범환경 — Dstation 계정·접근 제어\n계정        a-eng01 (A사)\n접속 대상   도메인 1 접근용 VM (Windows)\n화면 전송   허용\n파일 반입   허용\n파일 반출   차단 (임시 통제)\n# DID/VC 검증은 2차년도 TrustCore 연계 후 적용'},
+ {t:13.5,title:'세션 연결',code:'# 승인: 계정에 배정된 도메인으로만 연결\n세션        sess-0031\n경로        접근용 VM → 개발용 VM (SSH)\n통과 채널   화면 전송 · 파일 반입\n차단 채널   파일 · 클립보드 · 드라이브 반출'},
+ {t:31.7,title:'접속 거부',code:'# 거부: 등록되지 않은 계정 unknown01\n세션        만들지 않음\n기록        Dstation 접속 기록\n# 2차년도: TrustCore 검증 결과로 판단 (TC-207)'},
+ {t:36.5,title:'도메인 한정 · 교차 접근',code:DM},{t:48.5,title:'접근 경로 제한',code:SSH},
+ {t:53,title:'접속 기록',code:'# 현재: Dstation 접속 기록으로 확인\n# 2차년도 구현 예정\nPOST /internal/v1/audit          (IF-208)\nMQTT jbnu/v1/security/evdi/session (IF-301)'}]};
+const BD=(e,k,l)=>{e.className='badge '+k;e.textContent=l};
+const RC=(id,k,l)=>{const e=$(id);e.className='rc '+k;e.lastElementChild.textContent=l};
+function render(t,c){const m=c.mode,d=m==='design';
+ op($('gTc'),d?1:.3);op($('gBr'),d?1:.3);txt('tcS',d?'DID/VC 검증 · 라온시큐어':'2차년도 연계 예정');
+ op($('w2a'),d?1:0);op($('w2b'),d?0:1);txt('uid',d?'did:facosjbnu:user:a017':'계정 a-eng01');txt('cardT',d?'DID · VC':'기관 계정');
+ txt('c1',d?'세션 브로커 + TrustCore':'Dstation 계정 · 접근 제어');
+ mv($('card'),PA[m],t,1.5,5.5,.4);
+ let py=null,pc='#56d4ea';
+ if(d){if(between(t,7.5,9.5))py=lerp(160,110,ease(seg(t,7.5,9.5)));else if(between(t,11.5,13.5)){py=lerp(110,160,ease(seg(t,11.5,13.5)));pc='#3fe0a8'}
+  else if(between(t,28.5,29.7))py=lerp(160,110,ease(seg(t,28.5,29.7)));else if(between(t,30.7,31.7)){py=lerp(110,160,ease(seg(t,30.7,31.7)));pc='#ff6b5c'}}
+ const pu=$('pulse');op(pu,py==null?0:1);if(py!=null){setT(pu,416,py);attr(pu,'fill',pc)}
+ hi('bTc',d&&(between(t,9.5,11.5)||between(t,29.7,30.7))?'#ffc35e':d&&between(t,11.5,15)?'#3fe0a8':d&&between(t,30.7,33.5)?'#ff6b5c':'');
+ const deny=between(t,31.7,34.5),chk=between(t,5.5,13.5)||between(t,28.5,31.7),conn=t>=17.5;
+ const gc=deny?'#ff6b5c':chk?'#ffc35e':t>=13.5?'#3fe0a8':'';
+ hi(d?'bBr':'bAc',gc,deny||chk?2.8:1.8);if(d)hi('bAc',t>=16.5?'#3fe0a8':'',1.8);else hi('bBr','');
+ const stt=deny?(d?'VC 무효 · 세션 미연결':'미등록 계정 · 접속 거부'):chk?(d?'TrustCore에 검증 요청 중…':'계정·접근 정책 확인 중…'):t>=13.5?(d?'VC 유효 → domain-1 배정':'계정 확인 → 도메인 1 배정'):' ';
+ txt(d?'brS':'acS',stt);txt(d?'acS':'brS',' ');attr($(d?'brS':'acS'),'fill',deny?'#ff9d91':chk?'#ffd684':'#7ff0c4');
+ dash('fBA',t,d&&between(t,15,17.5));dash('fS',t,t>=16.5,-34);dash('fU',t,conn,-34);
+ const g2=d?21.5:1e9;dash('f1',t,t>=19.5);dash('f2',t,t>=g2);dash('f3',t,t>=22.5&&d);
+ op($('rdp'),conn?1:0);op($('lock'),conn?0:1);
+ hi('nAv',conn?'#3fe0a8':'',2);hi('nDv',t>=19.5?'#3fe0a8':'',2);hi('nGp',t>=g2?'#3fe0a8':'',2);hi('nVo',t>=22.5&&d?'#3fe0a8':'',2);hi('dom1',conn?'#2f8f9f':'',2);
+ // 공격
+ const a1=between(t,24,34),a3=between(t,43,52.5);op($('atk'),a1||a3?1:0);
+ txt('atkT',a3?'외부 직접 접속':d?'위조 자격 제시':'미등록 계정');txt('atkS',a3?'ssh → GPU Pod (우회)':d?'서명이 맞지 않는 VC':'unknown01');txt('atkN',a3?'접근용 VM을 거치지 않는 경로':d?'TrustCore 검증에서 걸러냅니다':'접근 제어에서 걸러냅니다');
+ mv($('bad'),PB[m],t,25,28.5,.3);const x0=$('x0');op(x0,deny?1:0);attr(x0,'transform','translate(272 '+(d?195:315)+')');
+ const pr=(id,x,a)=>{const e=$(id),on=between(t,a,a+2.4);op(e,on?1:0);if(on)setT(e,x,lerp(202,223,ease(seg(t,a,a+2))))};
+ pr('pA',871,34.5);pr('pB',1041,38.5);op($('x1'),t>=36.5?1:0);op($('x2'),t>=40.5?1:0);
+ const wf=between(t,36.5,37.9)||between(t,40.5,41.9);attr($('wall1'),'stroke',wf?'#ff6b5c':'#56628a');attr($('wall1'),'stroke-width',wf?5:3);
+ dash('fC',t,between(t,44.5,52));mv($('pC'),PC,t,44.5,48.5,.3);op($('x3'),t>=48.5?1:0);
+ hi('bLog',d&&t>=52?'#56d4ea':'',2.4);
+ if(d)chain($('chain'),CH,t,196,464,126,18);else{$('chain').innerHTML='';$('chain')._k=''}
+ op($('chainNote'),d?0:1);
+ const pub=d&&t>=55;attr($('unsDot'),'fill',pub?'#3fe0a8':'#3a4d70');attr($('unsDot'),'r',pub?6+2*Math.abs(Math.sin(t*4)):6);
+ // 지표
+ txt('kConn',conn?1:0);txt('kDeny',(t>=31.7)+(t>=48.5));txt('kTry',(t>=36.5)+(t>=40.5));
+ RC('r1',t>=19.5?'ok':'',t>=19.5?'허용':'확인 전');RC('r2',t>=36.5?'ng':'',t>=40.5?'차단 2건':t>=36.5?'차단 1건':'확인 전');RC('r3',t>=48.5?'ng':'',t>=48.5?'차단':'확인 전');
+ const bb=(on,l)=>on?'<b class="badge block">'+l+'</b>':'—';
+ html('tb1',bb(t>=31.7,'차단'));html('tb2',bb(t>=36.5,t>=40.5?'차단 2건':'차단 1건'));html('tb3',bb(t>=48.5,'차단'));
+ // 접속 카드
+ txt('eSub',a1?(d?'did:facosjbnu:user:x999 (위조)':'unknown01 (미등록)'):d?'did:facosjbnu:user:a017':'계정 a-eng01 · A사');
+ txt('eVer',a1?(t>=31.7?(d?'무효 · 서명 불일치':'거부 · 등록되지 않은 계정'):t>=28.5?'검증 중':'검증 전'):t>=13.5?(d?'유효 · credential_status valid':'확인 · Dstation 계정'):t>=5.5?'검증 중':'검증 전');
+ txt('eDom',a1?'배정 없음':t>=13.5?'domain-1 · 인증 결과로 결정':'—');
+ txt('ePath',a1?'—':t>=g2?'접근용 VM → 개발용 VM → GPU Pod':t>=19.5?'접근용 VM → 개발용 VM':conn?'접근용 VM (Windows)':'—');
+ txt('eCh',d?'화면 전송만 · 파일·클립보드 반출 차단':'화면 전송 · 파일 반입만 (반출 차단)');
+ txt('eSes',a1?(t>=31.7?'미연결 · 거부 기록':'미연결'):conn?'sess-0031 연결됨':'미연결');
+ const sb=$('sBadge');if(a1)BD(sb,t>=31.7?'block':'info',t>=31.7?'차단':'검증 중');else if(conn)BD(sb,'pass','연결됨');else BD(sb,t>=1.5?'info':'',t>=1.5?'확인 중':'대기');
+}
+createSim({duration:62,modes:[['design','2차년도 설계 · DID·VC 인증 접속'],['now','현재 가동 · Dstation 계정 통제']],stages:m=>ST[m],events:evs,apis:m=>AP[m],render,doneTitle:'시연 완료 · 접속 이력 저장',
+ state:t=>({connected:t>=17.5,denied:(t>=31.7)+(t>=48.5),cross_blocked:(t>=36.5)+(t>=40.5)})});

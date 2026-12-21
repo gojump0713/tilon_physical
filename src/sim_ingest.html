@@ -1,0 +1,184 @@
+@@meta
+{"title":"틸론 · 데이터 반입 시뮬레이터","h1":"피지컬 AI 데이터 반입 · 입력조작 검사","sub":"현장 장치가 보낸 측정값을 Gateway의 네 관문에서 확인한 뒤, 인증된 도메인의 수신함으로만 전달합니다.","sceneTitle":"공장 현장 → Gateway → 도메인 수신함","foot":"<b>시연 범위</b> 장치·센서 값·판정 점수·허용 범위는 시연용 예시입니다. Gateway와 검사 엔진은 1차년도 [설계] 단계이며 2차년도에 룰 기반부터 구현합니다. 입력조작 탐지정확도는 평가기준 수립 단계로, 화면의 판정은 측정 결과가 아닙니다."}
+@@style
+.gf.chk{stroke:#ffc35e;stroke-width:2.6}.gf.ok{stroke:#3fe0a8}.gf.ng{stroke:#ff6b5c;stroke-width:2.6}.gf.hd{stroke:#ffc35e;stroke-width:2.6}
+@@scene
+<!-- 공장 현장 -->
+<rect class="zone" x="14" y="14" width="336" height="438" rx="12"/>
+<text class="zt" x="30" y="38">공장 현장 · 가공 라인 (OT)</text>
+<rect x="15" y="352" width="334" height="99" fill="url(#grid)"/>
+<g id="atk" opacity="0"><rect x="30" y="54" width="204" height="70" rx="8" fill="#35151a" stroke="#ff6b5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="44" y="68" width="44" height="30" rx="3" fill="#1a0d10" stroke="#ff8a7c" stroke-width="2"/><path d="M38 106h56l-5-7h-46z" fill="#ff8a7c"/>
+<text x="100" y="82" font-size="13" font-weight="800" fill="#ffb3a9" id="atkT">미등록 장치</text><text x="100" y="101" class="m" style="fill:#ff9d91" id="atkS">device-999</text></g>
+<g filter="url(#sh)">
+<rect x="196" y="186" width="138" height="170" rx="8" fill="url(#body)"/>
+<rect x="208" y="200" width="114" height="98" rx="5" fill="#132338" stroke="#6f889f" stroke-width="3"/>
+<circle cx="265" cy="249" r="35" fill="#0c1829" stroke="#8ea6bd" stroke-width="3"/>
+<g id="spin"><circle cx="265" cy="249" r="24" fill="none" stroke="url(#metal)" stroke-width="9"/><g fill="#eef4f9"><circle cx="289" cy="249" r="4"/><circle cx="277" cy="269.8" r="4"/><circle cx="253" cy="269.8" r="4"/><circle cx="241" cy="249" r="4"/><circle cx="253" cy="228.2" r="4"/><circle cx="277" cy="228.2" r="4"/></g><circle cx="265" cy="249" r="9" fill="#5d7690"/><path d="M265 240v18" stroke="#dfe9f2" stroke-width="2"/></g>
+<rect x="208" y="308" width="62" height="38" rx="3" fill="#33475c"/><rect x="213" y="313" width="52" height="15" fill="#6fd0e2"/><path d="M217 320h10l4-4 5 8 5-6h18" stroke="#1d5d70" stroke-width="1.6" fill="none"/>
+<circle cx="287" cy="324" r="5" fill="#ff6d58"/><circle cx="304" cy="324" r="5" fill="#7ff0c4"/><text x="214" y="341" font-size="10" font-weight="700" fill="#cfdcea">CNC-01 · 스핀들 베어링</text>
+</g>
+<g id="sensor"><rect x="300" y="176" width="26" height="18" rx="3" fill="#1f4bff" stroke="#9db8ff"/><path d="M313 176v-12" stroke="#9db8ff" stroke-width="2"/><circle cx="313" cy="162" r="3.2" fill="#9db8ff"/></g>
+<g id="waves" fill="none" stroke="#56d4ea" stroke-width="1.6"></g>
+<rect x="176" y="138" width="118" height="22" rx="4" fill="#16294a" stroke="#2e4674"/><text x="184" y="153" class="m">device-001 · 센서</text>
+<g id="tamper" opacity="0"><rect x="176" y="112" width="156" height="22" rx="4" fill="#4a1a17" stroke="#ff6b5c"/><text x="184" y="127" font-size="12" font-weight="800" fill="#ffb3a9" id="tamperT">값 변조</text></g>
+<g filter="url(#sh)"><rect x="56" y="364" width="62" height="22" rx="4" fill="#5d7690"/><rect x="74" y="342" width="28" height="24" rx="4" fill="#8196ab"/>
+<g id="arm1"><rect x="81" y="266" width="14" height="78" rx="6" fill="#f2a93b"/><circle cx="88" cy="342" r="9" fill="#33475c" stroke="#c7d4df" stroke-width="2"/>
+<g id="arm2"><rect x="82" y="206" width="12" height="64" rx="5" fill="#f2a93b"/><circle cx="88" cy="268" r="8" fill="#33475c" stroke="#c7d4df" stroke-width="2"/>
+<path d="M79 206h18M81 206v-13M95 206v-13" stroke="#c7d4df" stroke-width="4" fill="none" stroke-linecap="round"/></g></g></g>
+<rect x="128" y="396" width="214" height="14" rx="4" fill="#3d566e"/><rect x="130" y="394" width="210" height="9" rx="3" fill="url(#belt)"/><path d="M146 410v30M324 410v30" stroke="#63809a" stroke-width="7"/>
+<g id="parts"></g>
+<text class="s" x="30" y="443">가공품 이송 · 진동·온도 상시 측정</text>
+<!-- 연계 구성요소 -->
+<rect class="nb" x="392" y="34" width="150" height="58" rx="9"/><text class="t" x="406" y="58">TrustCore</text><text class="s" x="406" y="78">DID/VC 검증 · 라온시큐어</text><g data-chip="연계" transform="translate(498 40)"/>
+<rect class="nb" x="640" y="34" width="236" height="58" rx="9"/><text class="t" x="654" y="58">Internal AI 검사 엔진</text><text class="s" x="654" y="78">룰 → 모델 2단 판정 · CPU 추론</text><g data-chip="설계" transform="translate(826 40)"/>
+<path class="wire" d="M452 92V188M692 92V188M812 92V188"/>
+<text class="m" x="460" y="112">IF-201</text><text class="m" x="700" y="112">IF-221 · 200ms 이내(초안)</text>
+<!-- Gateway -->
+<rect class="zone" x="372" y="120" width="520" height="250" rx="12" style="fill:#12203f"/>
+<text class="zt" x="388" y="143">GATEWAY · 시범환경 경계</text><g data-chip="설계" transform="translate(584 129)"/>
+<path id="rail" d="M350 265H914" fill="none" stroke="#2c436e" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path id="railflow" class="flow" d="M350 265H914" opacity=".0"/>
+<g id="gates"></g>
+<rect class="nb" x="470" y="388" width="220" height="54" rx="8" style="stroke:#7a2f2a"/><text x="484" y="411" font-size="14.5" font-weight="800" fill="#ffb3a9">차단</text><text class="s" x="484" y="430">401 · 422 INSPECTION_BLOCKED</text><text id="cBlock" x="676" y="425" text-anchor="end" font-size="27" font-weight="800" fill="#ff8a7c">0</text>
+<rect class="nb" x="712" y="388" width="170" height="54" rx="8" style="stroke:#7a5d1f"/><text x="726" y="411" font-size="14.5" font-weight="800" fill="#ffd684">보류</text><text class="s" x="726" y="430">관리자 확인 대기</text><text id="cHold" x="868" y="425" text-anchor="end" font-size="27" font-weight="800" fill="#ffc35e">0</text>
+<!-- eVDI -->
+<rect class="zone" x="914" y="14" width="362" height="438" rx="12"/>
+<text class="zt" x="930" y="38">eVDI 폐쇄망 · K8s 클러스터</text>
+<rect id="d1" class="nb" x="930" y="52" width="330" height="128" rx="9"/>
+<text class="t" x="944" y="76">도메인 1 · A사</text><text class="m" x="1048" y="76">domain-1</text>
+<path d="M948 100h72l-9 30h-54z" fill="#1c315a" stroke="#56d4ea" stroke-width="1.6"/><text class="s" x="948" y="150">수신함 /data/inbox</text>
+<text id="cIn" x="1056" y="128" text-anchor="middle" font-size="30" font-weight="800" fill="#7ff0c4">0</text><text class="s" x="1078" y="126">건 저장</text>
+<rect x="1146" y="94" width="100" height="26" rx="5" fill="#1a2c52" stroke="#3a5a94"/><text class="s" x="1196" y="112" text-anchor="middle">GPU Pod 학습</text>
+<path d="M1122 112h22" class="wire" marker-end="url(#ar)"/>
+<text class="s" x="944" y="170" style="fill:#7fa4d6">전달 대상은 요청이 아니라 인증 결과로 결정 (I-06)</text>
+<rect class="nb" x="930" y="194" width="330" height="116" rx="9" opacity=".75"/><text class="t" x="944" y="218" opacity=".8">도메인 2 · B사</text><text class="m" x="1048" y="218">domain-2</text>
+<path d="M948 240h72l-9 30h-54z" fill="#17274a" stroke="#3a5a94" stroke-width="1.4"/><text class="s" x="1040" y="262">수신 0건 · 다른 도메인의 데이터에 접근 불가</text>
+<rect class="nb" x="930" y="324" width="330" height="116" rx="9" opacity=".75"/><text class="t" x="944" y="348" opacity=".8">도메인 3 · C사</text><text class="m" x="1048" y="348">domain-3</text>
+<path d="M948 370h72l-9 30h-54z" fill="#17274a" stroke="#3a5a94" stroke-width="1.4"/><text class="s" x="1040" y="392">수신 0건 · 네임스페이스·네트워크 정책으로 격리</text>
+<path d="M930 187h330M930 317h330" stroke="#56628a" stroke-width="2" stroke-dasharray="3 6"/>
+<!-- 패킷 -->
+<g id="pkt" opacity="0" filter="url(#glow)"><rect id="pktR" x="-15" y="-10" width="30" height="20" rx="4" fill="#56d4ea"/><path d="M-8 -3h16M-8 3h10" stroke="#0d172d" stroke-width="2"/><text id="pktT" y="-17" text-anchor="middle" font-size="12" font-weight="800" fill="#e6eefb">seq 10231</text></g>
+<!-- 감사로그 -->
+<text class="zt" x="30" y="480">감사로그 · 해시 체인</text><text class="s" x="30" y="498">I-07 · 추가만 가능</text>
+<g id="chain"></g>
+<g id="uns"><rect class="nb" x="930" y="462" width="330" height="40" rx="8"/><circle id="unsDot" cx="950" cy="482" r="6" fill="#3a4d70"/><text class="t" x="966" y="478" font-size="13">UNS/MQTT 보안 이벤트</text><text class="m" x="966" y="494">jbnu/v1/security/evdi/ingest</text></g>
+@@entity
+<div class="chead"><span>현재 데이터</span><b class="badge" id="vBadge">대기</b></div>
+<dl class="kv">
+<dt>보낸 주체</dt><dd id="dDev" class="mono"></dd>
+<dt>스키마 · 순번</dt><dd id="dSeq" class="mono"></dd>
+<dt>측정값</dt><dd id="dVal"></dd>
+<dt>반입 감사</dt><dd id="dPre"></dd>
+<dt>판정 근거</dt><dd id="dReason" class="mono"></dd>
+<dt>판정 엔진</dt><dd id="dEng" class="mono"></dd>
+</dl>
+@@lower
+<section class="card"><div class="chead"><span>보낸 측정값과 스키마 허용 범위</span><em>temperature_c · vibration_rms</em></div>
+<svg id="chart" viewBox="0 0 626 172" style="display:block;width:100%;height:172px">
+<rect x="52" y="52" width="556" height="84" fill="#e3f6ee"/><rect x="52" y="10" width="556" height="42" fill="#fdeceb"/>
+<path d="M52 10V136H608" fill="none" stroke="#c9d3e2"/><path d="M52 52H608" stroke="#d4574a" stroke-dasharray="5 4"/>
+<text x="46" y="140" text-anchor="end" font-size="11" fill="#7b889b">0℃</text><text x="46" y="56" text-anchor="end" font-size="11" fill="#b9321f">120</text><text x="46" y="16" text-anchor="end" font-size="11" fill="#7b889b">180</text>
+<text x="604" y="47" text-anchor="end" font-size="11.5" fill="#b9321f" font-weight="700">허용 상한 120℃ (스키마 예시)</text>
+<g id="pts"></g></svg></section>
+<section class="card"><div class="chead"><span>관문별 판정</span><em>관문마다 다른 조작을 걸러냅니다</em></div>
+<div class="pbody"><table class="mx"><thead><tr><th>데이터</th><th>① 주체</th><th>② 반입 감사</th><th>③ 룰</th><th>④ 모델</th><th>결과</th></tr></thead><tbody id="mx"></tbody></table></div></section>
+@@modal
+<h2>설계 근거와 시연 범위 — 데이터 반입</h2>
+<h3>설계서에 정한 내용</h3>
+<ul><li>처리 순서: 토큰 확인 → 반입 감사(서명·해시·스키마·빈도) → 입력조작 검사(I-01) → 도메인 전달(I-06) — API 설계서 E-01</li>
+<li>판정 3단계: 형식 검증 → 룰(값 범위·변화율·금지 패턴) → 모델(정상 분포 이탈) — Internal AI 설계서 4.6절, UC-11</li>
+<li>전달 도메인은 요청 본문이 아니라 인증 결과로 정한다. 검사 엔진이 응답하지 않으면 호출한 쪽이 보류로 처리한다 (ADR-228, 초안값)</li>
+<li>관련 요구사항·시험: REQ-VDI-209, REQ-IAI-201, TH-26, TC-209, TC-221</li></ul>
+<h3>시연에서 가정한 내용</h3>
+<ul><li>장치 이름, 센서 값, 판정 점수, 온도 허용 범위(0~120℃)는 흐름을 보이기 위한 예시입니다.</li>
+<li>Gateway와 검사 엔진은 1차년도 [설계] 단계입니다. 2차년도에 룰 기반 탐지기부터 구현하며, 학습 모델은 3차년도에 병행합니다.</li>
+<li>입력조작 탐지정확도는 1차년도 평가기준 수립, 2차년도 80% 이상이 목표입니다. 이 화면의 판정은 측정 결과가 아닙니다.</li></ul>
+@@script
+const GX=[452,572,692,812],GY=265,T0=[3,14,25,36,47],GN=['① 주체 확인','② 반입 감사','③ 룰 판정','④ 모델 판정'],GS=['토큰 · DID','서명·해시·스키마·빈도','값 범위 · 변화율','정상 분포 이탈'];
+$('gates').innerHTML=GX.map((x,i)=>'<g><text x="'+x+'" y="178" text-anchor="middle" class="t">'+GN[i]+'</text><rect class="nb gf" id="gf'+i+'" x="'+(x-36)+'" y="190" width="72" height="150" rx="9"/><circle id="gl'+i+'" cx="'+x+'" cy="206" r="7" fill="#3a4d70"/><path id="gb'+i+'" d="M'+(x-30)+' 0h60" stroke="#ffc35e" stroke-width="2.4" opacity="0"/><text x="'+x+'" y="358" text-anchor="middle" font-size="11" fill="#93a8c6">'+GS[i]+'</text></g>').join('');
+const SRC={dev:[[318,226],[360,226],[360,265],[416,265]],atk:[[216,89],[360,89],[360,265],[416,265]]};
+const INBOX=[[848,265],[902,265],[902,115],[972,115]],BIN={block:[600,414],hold:[800,414]};
+const P={attack:[
+ {n:'P1',lab:'정상 측정값',src:'dev',fail:-1,v:'pass',seq:10231,dev:'did:example:device-001',vib:.42,temp:61.5,why:'—',pre:['valid','match','valid','normal']},
+ {n:'P2',lab:'미등록 장치',src:'atk',fail:0,v:'block',seq:1,dev:'did:example:device-999',vib:.40,temp:60.2,why:'401 UNAUTHENTICATED',pre:null,atk:['미등록 장치','device-999 · 토큰 없음']},
+ {n:'P3',lab:'재전송',src:'atk',fail:1,v:'block',seq:10231,dev:'did:example:device-001',vib:.42,temp:61.5,why:'422 sequence.replayed',pre:['valid','match','valid','replayed'],atk:['재전송 공격','seq 10231 다시 전송']},
+ {n:'P4',lab:'값 범위 이탈',src:'dev',fail:2,v:'block',seq:10232,dev:'did:example:device-001',vib:.43,temp:161.5,why:'422 range.temperature_c',pre:['valid','match','valid','normal'],tam:'값 변조 · 온도 스케일 조작'},
+ {n:'P5',lab:'분포 이탈',src:'dev',fail:3,v:'hold',seq:10233,dev:'did:example:device-001',vib:.58,temp:66.2,why:'model.distribution_shift · 0.71',pre:['valid','match','valid','normal'],tam:'값 변조 · 범위 안 미세 조작'}],
+normal:[0,1,2,3,4].map(i=>({n:'P'+(i+1),lab:'정상 측정값',src:'dev',fail:-1,v:'pass',seq:10231+i,dev:'did:example:device-001',vib:[.42,.41,.43,.42,.44][i],temp:[61.5,61.8,62.1,61.7,62.4][i],why:'—',pre:['valid','match','valid','normal']}))};
+function ps(p,tau){const g=[0,0,0,0];if(tau<0)return{vis:false,g,x:0,y:0};let x,y;const last=p.fail<0?3:p.fail;
+ if(tau<1.6){[x,y]=along(SRC[p.src],ease(tau/1.6));return{x,y,vis:true,g}}
+ for(let k=0;k<=last;k++){const a=1.6+k*2,d=a+1.1;for(let j=0;j<k;j++)g[j]=2;
+  if(tau<a){x=lerp(GX[k-1],GX[k],ease((tau-(a-.9))/.9));return{x,y:GY,vis:true,g}}
+  if(tau<d){g[k]=1;return{x:GX[k],y:GY,vis:true,g,cp:(tau-a)/1.1,ck:k}}}
+ const d=1.6+last*2+1.1;for(let j=0;j<last;j++)g[j]=2;
+ if(p.fail<0){g[3]=2;const q=(tau-d)/1.5;[x,y]=along([[GX[3],GY],...INBOX],ease(q));return{x,y,vis:q<1.12,g,res:'pass',land:q>=1}}
+ g[last]=p.v==='hold'?4:3;const q=(tau-d)/1.3,b=BIN[p.v];return{x:lerp(GX[last],b[0],ease(q)),y:lerp(GY,b[1],ease(q)),vis:q<1.15,g,res:p.v,land:q>=1}}
+const vt=p=>p.fail<0?10.2:1.6+p.fail*2+1.1; // 판정이 나오는 시점(패킷 출발 기준)
+const A=(n,d)=>({name:n,title:d[0],desc:d[1],caption:d[2],tone:d[3]||''});
+const ST={attack:[
+ Object.assign(A('현장 데이터 생성',['센서가 측정값에 서명해 Gateway로 보냅니다.','CNC-01 스핀들 베어링의 진동·온도를 스키마 bearing.vibration.v1로 묶어 전송합니다.','가공 라인의 센서가 측정값을 만들어 보냅니다.']),{end:3}),
+ Object.assign(A('정상 데이터 통과',['네 관문을 모두 통과해 도메인 1 수신함에 저장합니다.','주체 확인, 반입 감사, 룰, 모델 판정을 차례로 거칩니다. 판정 근거와 엔진 버전이 함께 기록됩니다.','정상 측정값이 관문을 차례로 통과합니다.','ok']),{end:14}),
+ Object.assign(A('미등록 장치 차단',['등록되지 않은 장치는 첫 관문에서 거부합니다.','토큰의 주체를 확인할 수 없어 401로 거부합니다. 검사 엔진까지 가지 않습니다.','미등록 장치가 데이터를 밀어 넣으려 합니다.','warn']),{end:25}),
+ Object.assign(A('재전송 차단',['이미 처리한 순번의 재전송을 반입 감사에서 차단합니다.','장치별로 1씩 늘어나는 sequence로 재전송과 누락을 가립니다. 사유 코드 sequence.replayed.','가로챈 메시지를 그대로 다시 보냅니다.','warn']),{end:36}),
+ Object.assign(A('값 범위 이탈 차단',['서명은 유효하지만 값이 허용 범위를 벗어났습니다.','반입 감사는 통과하고 룰 판정에서 차단합니다. 사유 코드 range.temperature_c를 기관에 제시합니다.','센서 값의 스케일을 조작해 보냅니다.','warn']),{end:47}),
+ Object.assign(A('분포 이탈 보류',['룰은 통과했지만 모델이 정상 분포 이탈을 의심합니다.','차단하지 않고 보류해 관리자가 확인합니다. 오탐이 현장 작업을 멈추지 않게 하는 단계 구성입니다.','범위 안에서 조금씩 바꾼 값을 보냅니다.','hold']),{end:58}),
+ Object.assign(A('기록·이벤트 발행',['판정 5건을 감사로그에 남기고 보안 이벤트를 발행합니다.','통과 1건, 보류 1건, 차단 3건. 판정 로그는 Internal AI의 분석 경로로도 전달됩니다.','모든 판정이 해시 체인으로 기록됩니다.','ok']),{end:64})],
+normal:[
+ Object.assign(A('현장 데이터 생성',['센서가 측정값에 서명해 Gateway로 보냅니다.','CNC-01 스핀들 베어링의 진동·온도를 스키마 bearing.vibration.v1로 묶어 전송합니다.','가공 라인의 센서가 측정값을 만들어 보냅니다.']),{end:3}),
+ ...[1,2,3,4,5].map(i=>Object.assign(A('데이터 '+i+' 통과',['네 관문을 모두 통과해 도메인 1 수신함에 저장합니다.','순번 '+(10230+i)+'. 주체 확인, 반입 감사, 룰, 모델 판정을 거쳐 인증된 도메인으로만 전달합니다.','정상 측정값이 관문을 차례로 통과합니다.','ok']),{end:3+11*i})),
+ Object.assign(A('기록·이벤트 발행',['판정 5건을 감사로그에 남깁니다.','통과 5건. 거부·이상이 없으므로 보안 이벤트는 발행하지 않고 판정 로그만 분석 경로로 전달합니다.','모든 판정이 해시 체인으로 기록됩니다.','ok']),{end:64})]};
+ST.attack.forEach((s,i,a)=>s.s=i?a[i-1].end:0);ST.normal.forEach((s,i,a)=>s.s=i?a[i-1].end:0);
+const KN={pass:'통과',block:'차단',hold:'보류'},EVT={pass:'ingest.accepted',block:'ingest.denied',hold:'ingest.held'};
+const evs=m=>{const L=P[m].map((p,i)=>({t:T0[i]+vt(p)+(p.fail<0?0:.2),kind:p.v,tag:KN[p.v],text:'<b>'+p.n+' '+p.lab+'</b> · '+(p.fail<0?'rcp-00018'+(4+i)+' → domain-1 수신함':p.why)}));
+ L.push({t:58.6,kind:'info',tag:'기록',text:'감사로그 5건 기록 · 직전 기록의 해시 연결'});
+ if(m==='attack')L.push({t:60.2,kind:'info',tag:'발행',text:'보안 이벤트 4건 · <code>jbnu/v1/security/evdi/ingest</code>'});
+ L.push({t:61.8,kind:'info',tag:'전달',text:'판정 로그 → Internal AI 분석 경로 (IF-223)'});return L};
+const chn=m=>P[m].map((p,i)=>({t:T0[i]+vt(p)+(p.fail<0?0:.2),seq:18231+i,label:EVT[p.v],kind:p.v}));
+const REQ='POST /api/v1/ingest/data\n{ "device_id": "did:example:device-001",\n  "schema": "bearing.vibration.v1",\n  "sequence": 10231,\n  "records": [{ "time": "2026-12-05T03:12:44Z",\n    "values": {"vibration_rms": 0.42,\n               "temperature_c": 61.5} }],\n  "hash": "sha256:…", "signature": "…" }';
+const I01='POST /internal/v1/inspect/input\n{ "kind": "records", "precheck": {\n    "signature": "valid", "hash": "match",\n    "schema": "valid", "rate": "normal" } }\n← 응답\n{ "verdict": "pass", "score": 0.03, "reasons": [],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 12 }';
+const OK='HTTP/1.1 202 Accepted\n{ "receipt_id": "rcp-000184", "result": "accepted",\n  "domain": "domain-1",\n  "received_at": "2026-12-05T03:12:45Z" }\nPOST /internal/v1/domains/domain-1/inbox\n{ "stored": true, "location":\n  "/data/inbox/bearing.vibration.v1/…/rcp-000184.json" }';
+const AP={attack:[{t:0,title:'E-01 데이터 수신',code:REQ},{t:8.6,title:'I-01 입력조작 검사',code:I01},{t:13.2,title:'E-01 응답 · I-06 도메인 전달',code:OK},
+ {t:16.9,title:'E-01 응답 · 주체 확인 실패',code:'HTTP/1.1 401 UNAUTHENTICATED\n{ "error": {\n    "code": "UNAUTHENTICATED",\n    "message": "토큰 검증에 실패했습니다.",\n    "request_id": "req-20261205-0007" } }\n# 거부: 등록되지 않은 장치 device-999\n# 검사 엔진을 호출하지 않고 첫 관문에서 끝냅니다'},
+ {t:29.9,title:'E-01 응답 · 재전송',code:'HTTP/1.1 422 INSPECTION_BLOCKED\n{ "error": {\n    "code": "INSPECTION_BLOCKED",\n    "message": "sequence.replayed",\n    "request_id": "req-20261205-0008" } }\n# 차단: sequence 10231은 이미 처리한 번호\n# 반입 감사(빈도·순번)에서 판정'},
+ {t:42.9,title:'I-01 응답 · 룰 판정',code:'← 응답 (I-01 입력조작 검사)\n{ "verdict": "block", "score": 0.98,\n  "reasons": ["range.temperature_c"],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 9 }\nHTTP/1.1 422 INSPECTION_BLOCKED\n# 차단: temperature_c 161.5 — 허용 범위 밖\n# 사유 코드를 기관에 그대로 제시'},
+ {t:55.9,title:'I-01 응답 · 모델 판정',code:'← 응답 (I-01 입력조작 검사)\n{ "verdict": "hold", "score": 0.71,\n  "reasons": ["model.distribution_shift"],\n  "engine": {"rules": "r-12", "model": "m-3"},\n  "elapsed_ms": 14 }\nHTTP/1.1 202 Accepted\n{ "receipt_id": "rcp-000188", "result": "held" }\n# 보류: 관리자 확인 대기'},
+ {t:58.6,title:'I-07 감사로그 · IF-304 이벤트',code:'POST /internal/v1/audit\n{ "source": "gateway", "domain": "domain-1",\n  "event_type": "ingest.denied",\n  "result": "denied", "measure": "P-M01" }\n← { "seq": 18234, "hash": "sha256:…",\n    "prev_hash": "sha256:…" }\nMQTT jbnu/v1/security/evdi/ingest\n{ "event_type": "ingest.denied", "result": "denied" }'}],
+normal:[{t:0,title:'E-01 데이터 수신',code:REQ},{t:8.6,title:'I-01 입력조작 검사',code:I01},{t:13.2,title:'E-01 응답 · I-06 도메인 전달',code:OK},
+ {t:58.6,title:'I-07 감사로그',code:'POST /internal/v1/audit\n{ "source": "gateway", "domain": "domain-1",\n  "event_type": "ingest.accepted",\n  "result": "allowed", "measure": "P-M01" }\n← { "seq": 18235, "hash": "sha256:…",\n    "prev_hash": "sha256:…" }\n# 통과: 5건 모두 domain-1 수신함에 저장'}]};
+const GC=['#3a4d70','#ffc35e','#3fe0a8','#ff6b5c','#ffc35e'],GK=['','chk','ok','ng','hd'];
+function render(t,c){const L=P[c.mode];
+ // 공장
+ attr($('spin'),'transform','rotate('+((t*210)%360).toFixed(1)+' 265 249)');
+ attr($('arm1'),'transform','rotate('+(24+17*Math.sin(t*1.1)).toFixed(1)+' 88 342)');attr($('arm2'),'transform','rotate('+(58+24*Math.sin(t*1.1+.8)).toFixed(1)+' 88 268)');
+ let s='';for(let k=0;k<4;k++){const x=140+((t*26+k*52)%196);s+='<g transform="translate('+x.toFixed(1)+' 388)"><ellipse rx="11" ry="5.5" fill="url(#metal)" stroke="#dfe9f2"/><ellipse rx="4.5" ry="2.2" fill="#22364c"/></g>'}html('parts',s);
+ s='';for(let k=0;k<3;k++){const r=5+((t*13+k*8)%24);s+='<circle cx="313" cy="162" r="'+r.toFixed(1)+'" opacity="'+(1-r/29).toFixed(2)+'"/>'}html('waves',s);
+ // 현재 패킷
+ let k=T0.findIndex((a,i)=>t<(T0[i+1]??99));if(t<T0[0])k=-1;const p=k>=0?L[k]:L[0],tau=k>=0?t-T0[k]:-1,st=ps(p,tau);
+ const pk=$('pkt');op(pk,st.vis?1:0);if(st.vis){const y=st.y+(st.ck!=null?Math.sin(st.cp*Math.PI*4)*1.5:0);setT(pk,st.x,y)}
+ const col=st.res==='block'?'#ff6b5c':st.res==='hold'?'#ffc35e':st.res==='pass'?'#3fe0a8':p.src==='atk'?'#ff9d91':'#56d4ea';attr($('pktR'),'fill',col);txt('pktT',p.n+' · seq '+p.seq);
+ for(let i=0;i<4;i++){const g=st.g[i];attr($('gl'+i),'fill',GC[g]);$('gf'+i).setAttribute('class','nb gf '+GK[g]);const b=$('gb'+i);op(b,g===1?1:0);if(g===1)attr(b,'transform','translate(0 '+(200+130*(.5-.5*Math.cos(st.cp*Math.PI*2))).toFixed(1)+')')}
+ op($('atk'),p.atk&&tau>=-.5&&tau<9?1:0);if(p.atk){txt('atkT',p.atk[0]);txt('atkS',p.atk[1])}
+ op($('tamper'),p.tam&&tau>=-.8&&tau<9?1:0);if(p.tam)txt('tamperT',p.tam);
+ attr($('railflow'),'stroke-dashoffset',(-t*38).toFixed(1));op($('railflow'),st.vis&&!st.res?.5:0);
+ // 누적
+ let nin=0,nb=0,nh=0;L.forEach((q,i)=>{const z=ps(q,t-T0[i]);if(z.land||(z.res&&t-T0[i]>vt(q)+1.4)){if(q.v==='pass')nin++;else if(q.v==='block')nb++;else nh++}});
+ txt('cIn',nin);txt('cBlock',nb);txt('cHold',nh);$('d1').style.stroke=st.res==='pass'&&st.land&&tau<12?'#3fe0a8':'';
+ // 데이터 카드
+ const shown=k>=0,done=shown&&tau>=vt(p);
+ txt('dDev',shown?p.dev:'did:example:device-001');txt('dSeq','bearing.vibration.v1 · '+(shown?p.seq:10231));
+ html('dVal','진동 <b>'+p.vib.toFixed(2)+'</b> · 온도 <b style="color:'+(p.temp>120?'#c0321f':'inherit')+'">'+p.temp.toFixed(1)+'℃</b>');
+ const g2=st.g[1];html('dPre',!shown||g2<2&&!(p.fail===1&&g2===3)?(p.fail===0&&done?'<span style="color:#8a97ab">수행 안 함 (주체 확인 실패)</span>':'<span style="color:#8a97ab">확인 전</span>'):'서명 '+p.pre[0]+' · 해시 '+p.pre[1]+' · 빈도 <b style="color:'+(p.pre[3]==='normal'?'inherit':'#c0321f')+'">'+p.pre[3]+'</b>');
+ txt('dReason',done?p.why:'—');txt('dEng',done&&p.fail!==0&&p.fail!==1?'rules r-12 · model m-3':done?'검사 엔진 호출 전 종료':'—');
+ const vb=$('vBadge');vb.className='badge '+(done?p.v:shown?'info':'');vb.textContent=done?KN[p.v]:shown?'검사 중':'대기';
+ // 차트
+ s='';L.forEach((q,i)=>{if(t<T0[i])return;const x=108+i*112,y=136-q.temp*.7,dn=t-T0[i]>=vt(q),c2=!dn?'#1f4bff':q.v==='pass'?'#12a374':q.v==='hold'?'#e39a17':'#f0503f';
+  s+='<path d="M'+x+' 136V'+y.toFixed(1)+'" stroke="'+c2+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+c2+'" stroke="#fff" stroke-width="2"/><text x="'+(x+11)+'" y="'+(y+4).toFixed(1)+'" font-size="12.5" font-weight="800" fill="'+c2+'">'+q.temp.toFixed(1)+'℃</text><text x="'+x+'" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#33435e">'+q.n+' '+q.lab+'</text><text x="'+x+'" y="166" text-anchor="middle" font-size="11.5" fill="#7b889b">진동 '+q.vib.toFixed(2)+' · seq '+q.seq+'</text>'});html('pts',s);
+ // 관문 표
+ const dot=g=>'<td><i class="dot '+['','run','pass','block','hold'][g]+'">'+['','','✓','✕','!'][g]+'</i></td>';
+ html('mx',L.map((q,i)=>{const z=ps(q,t-T0[i]),dn=t-T0[i]>=vt(q);return'<tr><td><b>'+q.n+'</b> '+q.lab+'</td>'+z.g.map(dot).join('')+'<td>'+(dn?'<b class="badge '+q.v+'">'+KN[q.v]+'</b>':t>=T0[i]?'<b class="badge info">검사 중</b>':'—')+'</td></tr>'}).join(''));
+ chain($('chain'),chn(c.mode),t,196,464,126,18);
+ const pub=c.mode==='attack'&&t>=60.2;attr($('unsDot'),'fill',pub?'#3fe0a8':'#3a4d70');attr($('unsDot'),'r',pub?6+2*Math.abs(Math.sin(t*4)):6);
+}
+createSim({duration:64,modes:[['attack','조작 데이터 유입 시나리오'],['normal','정상 운영 시나리오']],stages:m=>ST[m],events:evs,apis:m=>AP[m],render,doneTitle:'시연 완료 · 판정 이력 저장',
+ state:(t,m)=>({passed:P[m].filter((q,i)=>q.v==='pass'&&t-T0[i]>=vt(q)).length,blocked:P[m].filter((q,i)=>q.v==='block'&&t-T0[i]>=vt(q)).length})});
